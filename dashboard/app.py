@@ -23,7 +23,7 @@ def filter_data(df, faculties=(), establishments=(), hours=(), budget=None, avai
 def main():
     st.set_page_config(page_title="SmartFood Analytics", page_icon="🥗", layout="wide")
     st.title("🥗 SmartFood Analytics")
-    st.caption("Análisis exploratorio de respuestas estudiantiles · Los datos de ejemplo son sintéticos")
+    st.caption("Análisis exploratorio de 50 respuestas reales, según confirmación del equipo; muestra no representativa")
     uploaded = st.sidebar.file_uploader("Cargar CSV compatible", type="csv")
     try:
         raw = pd.read_csv(uploaded, encoding="utf-8-sig") if uploaded else load_dataset(DEFAULT_DATASET)
