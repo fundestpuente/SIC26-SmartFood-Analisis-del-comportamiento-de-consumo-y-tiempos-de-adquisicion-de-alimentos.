@@ -6,7 +6,7 @@ Integrantes: Domenica Amores, José Santiago Checa Coello, Valeria de los Ángel
 
 ## Datos y límites
 
-`data/raw/smartfood_datos_sinteticos.csv` fue proporcionado como archivo **sintético** de 50 filas. Sus resultados sirven para probar la herramienta, no describen respuestas reales ni permiten generalizar a la población estudiantil. El contrato y el diccionario están en `docs/`. Puede reemplazarse por un CSV compatible desde el dashboard. Las categorías de establecimiento no identifican locales concretos.
+`data/raw/smartfood_encuesta.csv` fue proporcionado por el equipo y confirmado por este como **datos reales** de 50 participantes. La forma de recolección aún no ha sido verificada documentalmente. Es una muestra pequeña y no se generaliza a toda ESPOL. El contrato y el diccionario están en `docs/`. Puede reemplazarse por un CSV compatible desde el dashboard. Las categorías de establecimiento no identifican locales concretos.
 
 ## Instalación (Windows)
 
