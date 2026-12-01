@@ -2,7 +2,7 @@
 from pathlib import Path
 import pandas as pd
 
-DEFAULT_DATASET = Path(__file__).resolve().parents[1] / "data/raw/smartfood_datos_sinteticos.csv"
+DEFAULT_DATASET = Path(__file__).resolve().parents[1] / "data/raw/smartfood_encuesta.csv"
 
 
 def load_dataset(path=DEFAULT_DATASET) -> pd.DataFrame:
