@@ -1,82 +1,28 @@
-# Titulo  
-Sub titulo
+﻿# SmartFood Analytics
 
-Curso: Samsung Innovation Campus – Módulo de Python (Ecuador 2026)  
-Sección: EC...
+Análisis descriptivo y exploratorio del consumo y de los tiempos de adquisición de alimentos entre estudiantes de ESPOL. Proyecto técnico del equipo Polytics, Samsung Innovation Campus 2026, aula EC-B.
 
+Integrantes: Domenica Amores, José Santiago Checa Coello, Valeria de los Ángeles Gavela Corral, Adrian Pincay y Joshua Mero.
 
----
+## Datos y límites
 
-## 👥 Integrantes del Grupo
--
--
--
--
--
+`data/raw/smartfood_datos_sinteticos.csv` fue proporcionado como archivo **sintético** de 50 filas. Sus resultados sirven para probar la herramienta, no describen respuestas reales ni permiten generalizar a la población estudiantil. El contrato y el diccionario están en `docs/`. Puede reemplazarse por un CSV compatible desde el dashboard. Las categorías de establecimiento no identifican locales concretos.
 
----
+## Instalación (Windows)
 
-## 📝 Descripción del Proyecto
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
 
+## Ejecución
 
----
+```powershell
+python -m streamlit run dashboard/app.py
+python -m pytest
+```
 
-## ⚙️ Instrucciones de Instalación y Ejecución
+`src/` contiene carga, validación, métricas y análisis independientes de Streamlit. `dashboard/` presenta filtros y gráficos. `tests/` contiene fixtures y verificaciones automatizadas. El desarrollo se organiza en PR dependientes: setup, procesamiento, consumo, adquisición, impacto e integración. Cada integrante debe revisar, modificar y validar su módulo antes de integrarlo.
 
-### Requisitos
-- Python 3.13+
-- Librerías: incluidas en requirements.txt
-- Jupyter Notebook o VS Code con la extensión de Jupyter
-
----
-
-### 🪜 Pasos de Ejecución
-
-1. Clonar el repositorio o ubicarte en la carpeta del proyecto:
-   ```bash
-   git clone 
-   ```
-
-2. Instalar dependencias:
-   ```bash
-   pip install -r requirements.txt
-      ```
-
-3. Abrir el notebook principal:
-   ```bash
-   jupyter notebook main.ipynb
-      ```
-   o directamente desde VS Code con la extensión de Jupyter.
-
----
-
----
-
-## 📂 Estructura del Código (sugerida)
-ANÁLISIS Y VISUALIZACIÓN DE LA CALIDAD DEL AIRE/
-│
-├── data/                       # Archivos de datos
-│   └── .csv
-│
-├── graphs/                     # Gráficos generados automáticamente
-│   ├── .png
-│
-├── src/                        # Código fuente de los módulos
-│   ├── .py
-│
-├── main.ipynb                  # Notebook principal del proyecto
-├── requirements.txt            # Dependencias del entorno
-├── .gitignore
-└── README.md
-
-
----
-
-## ✅ Herramientas Implementadas
-- Lenguaje: Python 3.13+
-- Librerías principales: pandas, numpy, matplotlib, seaborn
-- Otras herramientas: Jupyter Notebook / VS Code, Git + GitHub
-
----
-
-## 🌱 Impacto del Proyecto
+La futura plataforma de pedidos, pagos e integración institucional queda fuera de esta etapa. El índice de presión de tiempo es exploratorio; las asociaciones descriptivas no prueban causalidad.
