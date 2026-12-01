@@ -1,9 +1,14 @@
+from io import BytesIO
+from pathlib import Path
+import pandas as pd
+import pytest
+from streamlit.testing.v1 import AppTest
 from src.data_loader import load_dataset
 from src.preprocessing import preprocess_data, generate_quality_report
 from src.analysis.consumption import analyze_consumption
 from src.analysis.acquisition import analyze_acquisition
 from src.analysis.impact import analyze_academic_impact
-from dashboard.app import filter_data
+from dashboard.app import filter_data, load_and_validate
 
 
 def test_pipeline():
@@ -15,3 +20,41 @@ def test_pipeline():
     assert analyze_academic_impact(data)["any"]["n"] == 50
     assert filter_data(data, faculties=["FIEC"])["facultad"].eq("FIEC").all()
     assert filter_data(data, faculties=["X"]).empty
+
+
+def test_loading_and_invalid_upload():
+    assert len(load_and_validate()) == 50
+    compatible = BytesIO(b"id_estudiante,facultad\nA,FIEC\n")
+    assert len(load_and_validate(compatible)) == 1
+    with pytest.raises(ValueError, match="Falta columna"):
+        load_and_validate(BytesIO(b"facultad\nFIEC\n"))
+    with pytest.raises(ValueError, match="El DataFrame"):
+        load_and_validate(BytesIO(b"id_estudiante,facultad\n"))
+
+
+def test_all_filters_and_empty_state():
+    df = preprocess_data(load_dataset())
+    chosen = df.iloc[0]
+    result = filter_data(df, faculties=[chosen.facultad], establishments=[chosen.establecimiento_frecuente],
+                         hours=[chosen.hora_almuerzo], budget=(chosen.presupuesto_usd, chosen.presupuesto_usd),
+                         available=(chosen.tiempo_disponible_min, chosen.tiempo_disponible_min))
+    assert len(result) >= 1
+    assert result["facultad"].eq(chosen.facultad).all()
+    assert filter_data(df, budget=(1000, 2000)).empty
+    assert len(df) == 50
+
+
+def test_dashboard_navigation_and_reset():
+    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard/app.py")).run(timeout=30)
+    assert not app.exception
+    assert len(app.metric) == 8
+    app.sidebar.multiselect[0].set_value(["FIEC"]).run(timeout=30)
+    assert not app.exception
+    assert app.metric[0].value == "4"
+    app.sidebar.button[0].click().run(timeout=30)
+    assert not app.exception
+    assert app.sidebar.multiselect[0].value == []
+    assert app.metric[0].value == "50"
+    for page in ("Consumo", "Adquisición", "Impacto", "Tecnología"):
+        app.sidebar.radio[0].set_value(page).run(timeout=30)
+        assert not app.exception, page
