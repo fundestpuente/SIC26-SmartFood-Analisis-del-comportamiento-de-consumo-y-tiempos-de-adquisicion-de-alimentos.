@@ -50,6 +50,8 @@ def generate_quality_report(df: pd.DataFrame) -> dict:
         errors.append("Facultad no reconocida")
     for column in NUMERIC & set(df.columns):
         numbers = pd.to_numeric(df[column], errors="coerce")
+        if (df[column].notna() & numbers.isna()).any():
+            errors.append(f"Número inválido: {column}")
         if (numbers < 0).any():
             errors.append(f"Valores negativos: {column}")
         if column == "satisfaccion_actual" and (~numbers.dropna().between(1, 5)).any():
@@ -61,4 +63,8 @@ def generate_quality_report(df: pd.DataFrame) -> dict:
         valid = df["hora_almuerzo"].dropna().astype(str).map(lambda x: bool(re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", x)))
         if not valid.all():
             errors.append("Hora de almuerzo inválida")
+    for column in BOOLEAN & set(df.columns):
+        values = df[column].dropna().astype(str).str.strip().str.lower()
+        if not values.isin(TRUE | FALSE).all():
+            errors.append(f"Booleano inválido: {column}")
     return {"rows": len(df), "missing": df.isna().sum().to_dict(), "errors": errors}

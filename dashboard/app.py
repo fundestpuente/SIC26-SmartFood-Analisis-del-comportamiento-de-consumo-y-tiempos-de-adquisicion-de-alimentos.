@@ -27,6 +27,10 @@ def main():
     uploaded = st.sidebar.file_uploader("Cargar CSV compatible", type="csv")
     try:
         raw = pd.read_csv(uploaded, encoding="utf-8-sig") if uploaded else load_dataset(DEFAULT_DATASET)
+        source_report = generate_quality_report(raw)
+        if source_report["errors"]:
+            st.error("Problemas de calidad: " + "; ".join(source_report["errors"]))
+            return
         df = preprocess_data(raw)
         report = generate_quality_report(df)
     except (ValueError, FileNotFoundError, pd.errors.ParserError, UnicodeError) as exc:
