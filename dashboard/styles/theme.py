@@ -35,7 +35,7 @@ LIGHT_COLORS = {
     "border": "#D8E2EC", "border_strong": "#CBD5E1", "text_primary": "#0F172A", "text_secondary": "#475569", "text_muted": "#64748B",
     "primary": "#123B70", "primary_interactive": "#1D4ED8", "primary_hover": "#1E40AF", "primary_soft": "#DBEAFE", "secondary": "#0284C7",
     "accent": "#047857", "accent_hover": "#065F46", "accent_soft": "#D1FAE5", "teal": "#0F766E",
-    "sidebar_background": "#123B70", "sidebar_surface": "#1B487D", "sidebar_active": "#28578E", "sidebar_text": "#F8FAFC", "sidebar_text_secondary": "#BFDBFE",
+    "sidebar_background": "#FFFFFF", "sidebar_surface": "#F8FAFC", "sidebar_active": "#DBEAFE", "sidebar_text": "#0F172A", "sidebar_text_secondary": "#334155",
     "success": "#047857", "success_background": "#ECFDF5", "warning": "#B45309", "warning_background": "#FFFBEB", "danger": "#B91C1C", "danger_background": "#FEF2F2", "info": "#1D4ED8", "info_background": "#EFF6FF",
     "chart_grid": "#E2E8F0", "chart_text": "#475569", "chart_background": "#FFFFFF", "chart_missing": "#E2E8F0",
     "chart_mean": "#B45309", "chart_median": "#123B70", "chart_box": "#38BDF8", "chart_box_border": "#2563EB", "chart_whisker": "#64748B", "chart_outlier": "#DC2626",

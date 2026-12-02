@@ -26,25 +26,25 @@ def inject_styles(theme: Theme | None = None) -> None:
         }}
         .stApp {{ background: var(--sf-background); color: var(--sf-text-primary); }}
         [data-testid="stHeader"] {{ background: var(--sf-background); }}
-        [data-testid="stSidebar"], [data-testid="stSidebarContent"] {{ background: var(--sf-sidebar-background) !important; }}
-        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
-        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
-        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h1,
-        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2,
-        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h3 {{ color: var(--sf-sidebar-text) !important; }}
-        [data-testid="stSidebar"] label,
-        [data-testid="stSidebar"] [data-testid="stWidgetLabel"],
-        [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
-        [data-testid="stSidebar"] [role="radiogroup"] label {{ color: var(--sf-sidebar-text-secondary) !important; }}
-        [data-testid="stSidebar"] [data-baseweb="select"] > div,
-        [data-testid="stSidebar"] input,
-        [data-testid="stSidebar"] textarea {{ background: var(--sf-sidebar-surface) !important; color: var(--sf-sidebar-text) !important; border-color: var(--sf-sidebar-active) !important; }}
-        [data-testid="stSidebar"] [data-baseweb="select"] *,
-        [data-testid="stSidebar"] [data-baseweb="popover"] *,
-        [data-testid="stSidebar"] [role="option"] {{ color: var(--sf-sidebar-text) !important; }}
-        [data-testid="stSidebar"] button {{ color: var(--sf-sidebar-text) !important; border-color: var(--sf-sidebar-active) !important; }}
-        [data-testid="stSidebar"] button[kind="primary"] {{ background: var(--sf-sidebar-active) !important; }}
-        [data-testid="stSidebar"] hr {{ border-color: var(--sf-sidebar-text-secondary) !important; opacity: .35; }}
+        section[data-testid="stSidebar"], [data-testid="stSidebar"], [data-testid="stSidebarContent"] {{ background: var(--sf-sidebar-background) !important; }}
+        section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
+        section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+        section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h1,
+        section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2,
+        section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h3 {{ color: var(--sf-sidebar-text) !important; }}
+        section[data-testid="stSidebar"] label,
+        section[data-testid="stSidebar"] [data-testid="stWidgetLabel"],
+        section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
+        section[data-testid="stSidebar"] [role="radiogroup"] label {{ color: var(--sf-sidebar-text-secondary) !important; }}
+        section[data-testid="stSidebar"] [data-baseweb="select"] > div,
+        section[data-testid="stSidebar"] input,
+        section[data-testid="stSidebar"] textarea {{ background: var(--sf-sidebar-surface) !important; color: var(--sf-sidebar-text) !important; border-color: var(--sf-border-strong) !important; }}
+        section[data-testid="stSidebar"] [data-baseweb="select"] *,
+        section[data-testid="stSidebar"] [data-baseweb="popover"] *,
+        section[data-testid="stSidebar"] [role="option"] {{ color: var(--sf-sidebar-text) !important; }}
+        section[data-testid="stSidebar"] button {{ color: var(--sf-sidebar-text) !important; border-color: var(--sf-border-strong) !important; }}
+        section[data-testid="stSidebar"] button[kind="primary"] {{ background: var(--sf-sidebar-active) !important; }}
+        section[data-testid="stSidebar"] hr {{ border-color: var(--sf-sidebar-text-secondary) !important; opacity: .35; }}
         [data-testid="stMetric"] {{
             background: var(--sf-surface);
             border: 1px solid var(--sf-border);
