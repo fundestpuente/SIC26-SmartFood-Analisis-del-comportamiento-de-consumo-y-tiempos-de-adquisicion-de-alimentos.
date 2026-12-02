@@ -27,4 +27,6 @@ python -m pytest
 
 El dashboard tiene cinco secciones: resumen, consumo, adquisición, impacto y tecnología. La barra lateral permite cargar otro CSV y filtrar por facultad, establecimiento, horario, presupuesto y tiempo disponible. «Restablecer filtros» vuelve a mostrar todos los registros. Si un CSV no cumple las reglas de `docs/data_contract.md`, se muestra el error sin presentar resultados parciales. Las pruebas de integración ejercitan la carga, la navegación, los filtros y el restablecimiento mediante el entorno de pruebas de Streamlit.
 
+`data/derived/smartfood_establecimientos_estimados.csv` distribuye los 50 identificadores entre los ocho establecimientos del contexto usando la facultad como regla aproximada. Es un archivo derivado para aprendizaje: `establecimiento_especifico_estimado` no es una respuesta observada y no debe mezclarse con los porcentajes reales del CSV principal.
+
 La futura plataforma de pedidos, pagos e integración institucional queda fuera de esta etapa. El índice de presión de tiempo es exploratorio; las asociaciones descriptivas no prueban causalidad.
