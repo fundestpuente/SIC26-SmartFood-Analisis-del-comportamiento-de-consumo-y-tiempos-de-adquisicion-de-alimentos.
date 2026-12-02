@@ -11,7 +11,7 @@ from src.analysis.acquisition import METHODOLOGICAL_NOTES, classify_peak_lunch_w
 def should_render_heatmap(
     df: pd.DataFrame,
     row_col: str = "franja_almuerzo",
-    col_col: str = "establecimiento",
+    col_col: str = "establecimiento_frecuente",
     min_records_per_cell: int = 3,
 ) -> tuple[bool, pd.DataFrame]:
     """Evalúa si hay suficientes registros por celda para mostrar un mapa de calor."""
@@ -31,10 +31,10 @@ def should_render_heatmap(
 
 def render_acquisition_dashboard(
     df: pd.DataFrame,
-    col_hora: str = "hora_adquisicion",
-    col_establecimiento: str = "establecimiento",
+    col_hora: str = "hora_almuerzo",
+    col_establecimiento: str = "establecimiento_frecuente",
     col_fila: str = "tiempo_fila_min",
-    col_max_aceptable: str = "espera_maxima_aceptable_min",
+    col_max_aceptable: str = "tiempo_maximo_aceptable_min",
     min_cell_heatmap: int = 3,
 ) -> None:
     """Renderiza las comparaciones visuales de tiempos de adquisición en Streamlit."""
@@ -48,6 +48,13 @@ def render_acquisition_dashboard(
         return
 
     working = df.copy()
+    # Compatibilidad con CSV o fixtures que usen los nombres históricos.
+    if col_hora not in working.columns and "hora_adquisicion" in working.columns:
+        col_hora = "hora_adquisicion"
+    if col_establecimiento not in working.columns and "establecimiento" in working.columns:
+        col_establecimiento = "establecimiento"
+    if col_max_aceptable not in working.columns and "espera_maxima_aceptable_min" in working.columns:
+        col_max_aceptable = "espera_maxima_aceptable_min"
     working["franja_almuerzo"] = classify_peak_lunch_window(working, col_hora=col_hora)
 
     # 1. Comparación por franja horaria (11:30–14:00 vs. fuera)

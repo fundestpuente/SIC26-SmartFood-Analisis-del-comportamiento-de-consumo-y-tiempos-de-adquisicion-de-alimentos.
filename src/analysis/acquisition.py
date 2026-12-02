@@ -6,13 +6,16 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-TARGET_VARIABLES: dict[str, str] = {
+from src.metrics import calculate_acquisition_time
+
+TARGET_VARIABLES: dict[str, str | None] = {
     "desplazamiento": "tiempo_desplazamiento_min",
     "fila": "tiempo_fila_min",
     "entrega": "tiempo_entrega_min",
-    "total": "tiempo_total_min",
+    # Se deriva de desplazamiento + fila + entrega; no es una columna fuente.
+    "total": None,
     "disponible": "tiempo_disponible_min",
-    "espera_maxima_aceptable": "espera_maxima_aceptable_min",
+    "espera_maxima_aceptable": "tiempo_maximo_aceptable_min",
 }
 
 METHODOLOGICAL_NOTES: dict[str, str] = {
@@ -110,14 +113,16 @@ def summarize_variable(series: pd.Series, variable_name: str) -> dict[str, Any]:
 
 def summarize_acquisition_variables(
     df: pd.DataFrame,
-    variable_map: dict[str, str] | None = None,
+    variable_map: dict[str, str | None] | None = None,
 ) -> pd.DataFrame:
     """Genera la tabla resumen para las 6 variables de tiempos sin alterar df."""
     mapping = variable_map or TARGET_VARIABLES
     rows = []
     for label, col in mapping.items():
-        if col in df.columns:
+        if col is not None and col in df.columns:
             rows.append(summarize_variable(df[col], label))
+        elif label == "total":
+            rows.append(summarize_variable(calculate_acquisition_time(df), label))
         else:
             rows.append(summarize_variable(pd.Series(dtype=float), label))
     return pd.DataFrame(rows)
@@ -125,7 +130,7 @@ def summarize_acquisition_variables(
 
 def classify_peak_lunch_window(
     df: pd.DataFrame,
-    col_hora: str = "hora_adquisicion",
+    col_hora: str = "hora_almuerzo",
     start_peak: time = time(11, 30),
     end_peak: time = time(14, 0),
 ) -> pd.Series:
@@ -211,12 +216,17 @@ def compare_queue_by_group(
 
 def run_acquisition_analysis(
     df: pd.DataFrame,
-    col_hora: str = "hora_adquisicion",
-    col_establecimiento: str = "establecimiento",
+    col_hora: str = "hora_almuerzo",
+    col_establecimiento: str = "establecimiento_frecuente",
     col_fila: str = "tiempo_fila_min",
 ) -> dict[str, Any]:
     """Orquesta el análisis exploratorio completo de tiempos de adquisición."""
     working = df.copy()
+    # Compatibilidad con los nombres usados en los primeros fixtures del proyecto.
+    if col_hora not in working.columns and "hora_adquisicion" in working.columns:
+        col_hora = "hora_adquisicion"
+    if col_establecimiento not in working.columns and "establecimiento" in working.columns:
+        col_establecimiento = "establecimiento"
     working["franja_almuerzo"] = classify_peak_lunch_window(working, col_hora=col_hora)
 
     resumen_variables = summarize_acquisition_variables(working)

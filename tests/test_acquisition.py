@@ -14,6 +14,8 @@ from src.metrics import (
     calculate_time_pressure_index,
     compute_acquisition_metrics,
 )
+from src.data_loader import load_dataset
+from src.preprocessing import preprocess_data
 
 
 def test_manual_example_48_min_and_80_pct_ipt():
@@ -124,3 +126,14 @@ def test_legacy_time_indicators_remain_available(sample):
 def test_legacy_time_indicator_requires_all_components(sample):
     sample.loc[0, "tiempo_fila_min"] = pd.NA
     assert pd.isna(calculate_acquisition_time(sample).iloc[0])
+
+
+def test_default_survey_columns_produce_acquisition_results():
+    df = preprocess_data(load_dataset())
+    analysis = run_acquisition_analysis(df)
+    summary = analysis["resumen_variables"].set_index("variable")
+
+    assert summary.loc["total", "n"] == 50
+    assert summary.loc["espera_maxima_aceptable", "n"] == 50
+    assert analysis["comparacion_horario"]["n"].sum() == 50
+    assert analysis["comparacion_establecimiento"]["n"].sum() == 50
