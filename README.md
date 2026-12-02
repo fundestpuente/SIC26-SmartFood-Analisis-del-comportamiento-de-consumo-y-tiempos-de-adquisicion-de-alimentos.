@@ -25,4 +25,6 @@ python -m pytest
 
 `src/` contiene carga, validación, métricas y análisis independientes de Streamlit. `dashboard/` presenta filtros y gráficos. `tests/` contiene fixtures y verificaciones automatizadas. El desarrollo se organiza en PR dependientes: setup, procesamiento, consumo, adquisición, impacto e integración. Cada integrante debe revisar, modificar y validar su módulo antes de integrarlo.
 
+El dashboard tiene cinco secciones: resumen, consumo, adquisición, impacto y tecnología. La barra lateral permite cargar otro CSV y filtrar por facultad, establecimiento, horario, presupuesto y tiempo disponible. «Restablecer filtros» vuelve a mostrar todos los registros. Si un CSV no cumple las reglas de `docs/data_contract.md`, se muestra el error sin presentar resultados parciales. Las pruebas de integración ejercitan la carga, la navegación, los filtros y el restablecimiento mediante el entorno de pruebas de Streamlit.
+
 La futura plataforma de pedidos, pagos e integración institucional queda fuera de esta etapa. El índice de presión de tiempo es exploratorio; las asociaciones descriptivas no prueban causalidad.

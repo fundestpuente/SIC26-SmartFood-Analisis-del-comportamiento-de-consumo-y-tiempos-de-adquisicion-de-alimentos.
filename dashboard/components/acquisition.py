@@ -185,3 +185,8 @@ def render_acquisition_dashboard(
             title="Mediana de espera en fila por horario y establecimiento (min)",
         )
         st.plotly_chart(fig_hm, use_container_width=True)
+
+
+def render(df: pd.DataFrame) -> None:
+    """Punto de entrada compatible con la aplicación principal."""
+    render_acquisition_dashboard(df)

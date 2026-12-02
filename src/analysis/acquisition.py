@@ -6,7 +6,11 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from src.metrics import calculate_acquisition_time
+from src.metrics import (
+    calculate_acquisition_time,
+    calculate_remaining_time,
+    calculate_time_pressure_index,
+)
 
 TARGET_VARIABLES: dict[str, str | None] = {
     "desplazamiento": "tiempo_desplazamiento_min",
@@ -242,4 +246,38 @@ def run_acquisition_analysis(
         "comparacion_horario": comparacion_horario,
         "comparacion_establecimiento": comparacion_establecimiento,
         "notas_metodologicas": METHODOLOGICAL_NOTES,
+    }
+
+
+def analyze_acquisition(df: pd.DataFrame) -> dict[str, Any]:
+    """Compatibilidad con la API inicial usada por el dashboard y sus pruebas."""
+    series = {
+        "total": calculate_acquisition_time(df),
+        "pressure": calculate_time_pressure_index(df),
+        "remaining": calculate_remaining_time(df),
+    }
+    if "tiempo_fila_min" in df.columns:
+        series["queue"] = pd.to_numeric(df["tiempo_fila_min"], errors="coerce")
+
+    statistics = {
+        name: values.dropna().describe(percentiles=[0.25, 0.5, 0.75, 0.9]).to_dict()
+        for name, values in series.items()
+    }
+    hour_col = "hora_almuerzo" if "hora_almuerzo" in df.columns else "hora_adquisicion"
+    establishment_col = (
+        "establecimiento_frecuente"
+        if "establecimiento_frecuente" in df.columns
+        else "establecimiento"
+    )
+    by_schedule = compare_queue_by_group(df, hour_col).rename(
+        columns={"media": "mean", "mediana": "median"}
+    )
+    by_establishment = compare_queue_by_group(df, establishment_col).rename(
+        columns={"media": "mean", "mediana": "median"}
+    )
+    return {
+        "n": len(df),
+        "statistics": statistics,
+        "by_schedule": by_schedule,
+        "by_establishment": by_establishment,
     }

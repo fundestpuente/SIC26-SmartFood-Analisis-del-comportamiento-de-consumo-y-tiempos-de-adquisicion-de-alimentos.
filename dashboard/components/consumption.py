@@ -142,3 +142,8 @@ def render_consumption_dashboard(df: pd.DataFrame) -> None:
         "Decisión ante fila larga (%)",
         "Decisión",
     )
+
+
+def render(df: pd.DataFrame) -> None:
+    """Punto de entrada compatible con la aplicación principal."""
+    render_consumption_dashboard(df)
