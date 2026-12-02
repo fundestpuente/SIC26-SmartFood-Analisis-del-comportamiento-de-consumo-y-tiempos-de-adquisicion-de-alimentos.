@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from html import escape
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -32,6 +33,17 @@ def inject_styles() -> None:
             color: #14532D;
             margin: 0.4rem 0 1rem;
         }
+        .smartfood-interpretation {
+            background: #F8FAFC;
+            border: 1px solid #CBD5E1;
+            border-left: 4px solid #16A34A;
+            border-radius: 0.65rem;
+            padding: 0.85rem 1rem;
+            color: #334155;
+            line-height: 1.45;
+            margin: 0.65rem 0 1rem;
+        }
+        .smartfood-interpretation strong { color: #14532D; }
         </style>
         """,
         unsafe_allow_html=True,
@@ -64,6 +76,26 @@ def render_kpi_row(
 def render_note(message: str) -> None:
     """Show a compact, consistent explanatory note."""
     st.markdown(f'<div class="smartfood-note">{message}</div>', unsafe_allow_html=True)
+
+
+def render_interpretation(
+    what: str,
+    meaning: str,
+    implication: str,
+    considerations: str | None = None,
+) -> None:
+    """Render a dynamic, four-part interpretation panel below a chart."""
+    parts = [
+        f"<strong>¿Qué nos muestran los datos?</strong><br>{escape(what)}",
+        f"<strong>Interpretación</strong><br>{escape(meaning)}",
+        f"<strong>Implicación para SmartFood</strong><br>{escape(implication)}",
+    ]
+    if considerations:
+        parts.append(f"<strong>Consideraciones estadísticas</strong><br>{escape(considerations)}")
+    st.markdown(
+        '<div class="smartfood-interpretation">' + "<br><br>".join(parts) + "</div>",
+        unsafe_allow_html=True,
+    )
 
 
 def numeric_values(values: object) -> pd.Series:
