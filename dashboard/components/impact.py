@@ -5,6 +5,13 @@ from src.analysis.impact import (analyze_academic_impact, analyze_food_behavior,
                                  analyze_impact_cross_tabs, analyze_technology_acceptance)
 
 
+def _show_origin(df):
+    if "origen_datos" in df:
+        origins = df["origen_datos"].dropna().astype(str).str.strip()
+        if not origins.empty:
+            st.caption("Origen declarado en el archivo: " + ", ".join(sorted(origins.unique())))
+
+
 def _metric(title, result):
     st.metric(title, f"{result['percent']:.1f}%" if result["n"] else "Sin datos",
               f"{result['count']} de {result['n']}")
@@ -25,6 +32,7 @@ def _cross_tab(title, table):
 
 def render_food(df):
     st.header("Impacto alimentario y académico")
+    _show_origin(df)
     food = analyze_food_behavior(df)
     academic = analyze_academic_impact(df)
     for title, result in [("Sustitución por snacks", food["snacks"]),
@@ -46,6 +54,7 @@ def render_food(df):
 
 def render_technology(df):
     st.header("Aceptación tecnológica declarada")
+    _show_origin(df)
     result = analyze_technology_acceptance(df)
     for title, key in [("Pedido anticipado", "advance_order"),
                        ("Pago anticipado", "advance_payment"),

@@ -105,3 +105,18 @@ def test_dashboard_impact_renders_tables_and_missing_data(monkeypatch, sample):
     impact.render_technology(sample)
     assert calls["info"]
     assert len(calls["tables"]) == 3
+
+
+def test_default_dataset_is_synthetic_and_matches_validated_aggregates():
+    from src.data_loader import load_dataset
+    from src.preprocessing import preprocess_data, generate_quality_report
+
+    df = preprocess_data(load_dataset())
+    assert len(df) == 50
+    assert set(df["origen_datos"].dropna()) == {"Sintético"}
+    assert generate_quality_report(df)["errors"] == []
+    assert analyze_food_behavior(df)["snacks"]["count"] == 26
+    assert analyze_food_behavior(df)["omission"]["count"] == 12
+    assert analyze_academic_impact(df)["any"]["count"] == 13
+    assert analyze_technology_acceptance(df)["advance_order"]["count"] == 16
+    assert analyze_technology_acceptance(df)["advance_payment"]["count"] == 14

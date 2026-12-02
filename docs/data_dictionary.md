@@ -1,6 +1,6 @@
 # Diccionario del CSV de prueba
 
-Fuente: archivo `smartfood_encuesta.csv` proporcionado por el equipo y confirmado por este como datos reales. Contiene 50 registros, 27 columnas, 50 identificadores distintos y ningún campo vacío en la versión inspeccionada. El método exacto de recolección no está verificado; por tamaño y selección de muestra no permite inferencias sobre toda ESPOL. La columna `origen_datos` fue corregida a «Real» tras la confirmación del equipo el 1 de diciembre de 2026.
+Fuente: archivo `smartfood_datos_sinteticos.csv` proporcionado por el equipo como dataset general de trabajo y guardado en el repositorio como `data/raw/smartfood_encuesta.csv`. Contiene 50 registros sintéticos, 27 columnas, 50 identificadores distintos y ningún campo vacío en la versión inspeccionada. `origen_datos` indica «Sintético» en los 50 registros. No se trata de una muestra observada ni permite inferencias sobre toda ESPOL.
 
 | Columnas | Tipo procesado | Significado |
 |---|---|---|
