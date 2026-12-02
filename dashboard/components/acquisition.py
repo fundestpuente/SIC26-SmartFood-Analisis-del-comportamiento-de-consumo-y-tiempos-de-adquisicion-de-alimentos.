@@ -8,7 +8,8 @@ import streamlit as st
 
 from src.analysis.acquisition import METHODOLOGICAL_NOTES, classify_peak_lunch_window, summarize_acquisition_variables
 from src.metrics import calculate_acquisition_time, calculate_remaining_time, calculate_time_pressure_index
-from dashboard.components.ui import add_mean_median_lines, establishment_column, render_interpretation, render_kpi_row, style_boxplot
+from dashboard.components.ui import add_mean_median_lines, establishment_column, get_theme, render_interpretation, render_kpi_row, render_plotly, style_boxplot
+from dashboard.styles.theme import establishment_color
 
 
 def should_render_heatmap(df: pd.DataFrame, row_col: str = "franja_almuerzo", col_col: str = "establecimiento_frecuente", min_records_per_cell: int = 3) -> tuple[bool, pd.DataFrame]:
@@ -24,8 +25,8 @@ def should_render_heatmap(df: pd.DataFrame, row_col: str = "franja_almuerzo", co
     return True, counts
 
 
-def _boxplot(df: pd.DataFrame, x: str, y: str, title: str, x_label: str) -> go.Figure:
-    figure = px.box(df, x=x, y=y, points="suspectedoutliers", labels={x: x_label, y: "Minutos"}, title=title)
+def _boxplot(df: pd.DataFrame, x: str, y: str, title: str, x_label: str, color_column: str | None = None, color_map: dict[str, str] | None = None) -> go.Figure:
+    figure = px.box(df, x=x, y=y, color=color_column, color_discrete_map=color_map, points="suspectedoutliers", labels={x: x_label, y: "Minutos"}, title=title)
     style_boxplot(figure)
     figure.update_yaxes(title_text="Minutos (min)")
     figure.update_layout(height=390, margin=dict(l=10, r=20, t=55, b=30))
@@ -105,7 +106,7 @@ def render_acquisition_dashboard(df: pd.DataFrame, col_hora: str = "hora_almuerz
             if values.empty:
                 st.info("No hay tiempos de espera válidos.")
             else:
-                st.plotly_chart(_histogram(values, "Distribución del tiempo en fila", "Espera en fila (min)"), use_container_width=True)
+                render_plotly(_histogram(values, "Distribución del tiempo en fila", "Espera en fila (min)"))
                 render_interpretation(f"La espera media es {values.mean():.1f} minutos y la mediana es {values.median():.1f} minutos en {len(values)} respuestas.", "La diferencia entre ambos estadísticos ayuda a identificar asimetrías y esperas particularmente largas.", "Esta referencia puede alimentar alertas de fila y comparaciones entre locales.")
         with tabs[1]:
             valid = working[[col_establecimiento, col_fila]].copy() if {col_establecimiento, col_fila} <= set(working.columns) else pd.DataFrame()
@@ -116,7 +117,8 @@ def render_acquisition_dashboard(df: pd.DataFrame, col_hora: str = "hora_almuerz
                 valid = valid.dropna()
                 valid["grupo_n"] = valid[col_establecimiento].map(valid[col_establecimiento].value_counts().map(lambda n: f"(n={n})"))
                 valid["grupo_label"] = valid[col_establecimiento].astype(str) + " " + valid["grupo_n"]
-                st.plotly_chart(_boxplot(valid, "grupo_label", col_fila, "Espera por establecimiento", "Establecimiento"), use_container_width=True)
+                color_map = {str(value): establishment_color(value) for value in valid[col_establecimiento].dropna().unique()}
+                render_plotly(_boxplot(valid, "grupo_label", col_fila, "Espera por establecimiento", "Establecimiento", color_column=col_establecimiento, color_map=color_map))
                 medians = valid.groupby(col_establecimiento)[col_fila].median().sort_values(ascending=False)
                 top_name, top_value = medians.index[0], medians.iloc[0]
                 render_interpretation(f"La mediana más alta corresponde a «{top_name}», con {top_value:.1f} minutos.", "Las cajas muestran variabilidad, mediana, media y observaciones atípicas; los grupos incluyen su tamaño n.", "La comparación puede orientar qué locales conviene observar primero en una futura medición operativa.", "Los grupos pequeños producen estimaciones menos estables y no permiten afirmar causalidad.")
@@ -131,7 +133,7 @@ def render_acquisition_dashboard(df: pd.DataFrame, col_hora: str = "hora_almuerz
                 if profile_df.empty:
                     st.info("No hay grupos horarios válidos.")
                 else:
-                    st.plotly_chart(_boxplot(profile_df, "franja", col_fila, "Espera dentro y fuera de 11:30–14:00", "Franja"), use_container_width=True)
+                    render_plotly(_boxplot(profile_df, "franja", col_fila, "Espera dentro y fuera de 11:30–14:00", "Franja"))
                     med = profile_df.groupby("franja")[col_fila].median()
                     inside = float(med.get("Dentro de 11:30-14:00", float("nan")))
                     outside = float(med.get("Fuera de 11:30-14:00", float("nan")))
@@ -150,7 +152,7 @@ def render_acquisition_dashboard(df: pd.DataFrame, col_hora: str = "hora_almuerz
                     medians = by_hour.groupby("intervalo")[col_fila].median().reset_index(name="mediana")
                     medians["intervalo"] = pd.Categorical(medians["intervalo"], sorted(medians["intervalo"]))
                     figure = px.line(medians, x="intervalo", y="mediana", markers=True, labels={"intervalo": "Intervalo", "mediana": "Mediana de espera (min)"}, title="Mediana de espera por intervalo de 30 minutos")
-                    st.plotly_chart(figure, use_container_width=True)
+                    render_plotly(figure)
                     peak = medians.loc[medians["mediana"].idxmax()]
                     render_interpretation(f"El intervalo con mayor mediana de espera es {peak['intervalo']}, con {peak['mediana']:.1f} minutos.", "Los intervalos se agrupan cada 30 minutos para evitar una fragmentación excesiva con una muestra pequeña.", "El resultado puede ayudar a priorizar qué franjas requieren información actualizada.", "No todas las franjas tienen necesariamente el mismo número de respuestas.")
         with tabs[4]:
@@ -158,7 +160,7 @@ def render_acquisition_dashboard(df: pd.DataFrame, col_hora: str = "hora_almuerz
             if values.empty:
                 st.info("No hay tiempos totales válidos.")
             else:
-                st.plotly_chart(_histogram(values, "Distribución del tiempo total de adquisición", "Tiempo total (min)"), use_container_width=True)
+                render_plotly(_histogram(values, "Distribución del tiempo total de adquisición", "Tiempo total (min)"))
                 render_interpretation(f"El tiempo total medio es {values.mean():.1f} minutos y la mediana es {values.median():.1f} minutos ({len(values)} respuestas).", "El tiempo total combina los componentes disponibles en el registro y representa una parte del descanso entre clases.", "Mostrar el tiempo total estimado puede ayudar a comparar alternativas antes de desplazarse.")
         with tabs[5]:
             if pressure.empty:
@@ -166,17 +168,17 @@ def render_acquisition_dashboard(df: pd.DataFrame, col_hora: str = "hora_almuerz
             else:
                 figure = px.histogram(pressure.to_frame("ipt"), x="ipt", nbins=10, labels={"ipt": "Índice de presión de tiempo (%)", "count": "Respuestas"}, title="Índice de presión de tiempo")
                 add_mean_median_lines(figure, pressure)
-                figure.add_vline(x=100, line_color="#DC2626", line_dash="dash", annotation_text="100% disponible", annotation_position="top left")
+                figure.add_vline(x=100, line_color=get_theme().danger, line_dash="dash", annotation_text="100% disponible", annotation_position="top left")
                 figure.update_xaxes(ticksuffix=" %")
                 figure.update_layout(height=360, margin=dict(l=10, r=20, t=55, b=30))
-                st.plotly_chart(figure, use_container_width=True)
+                render_plotly(figure)
                 over = int((pressure > 100).sum())
                 render_interpretation(f"{over} de {len(pressure)} respuestas válidas superan el 100% del tiempo disponible ({over / len(pressure) * 100:.1f}%).", "Un índice superior a 100% indica que el tiempo calculado de adquisición excede el tiempo disponible declarado.", "SmartFood podría priorizar avisos de alternativas rápidas cuando el índice sugiera presión elevada.", "El índice depende de las columnas disponibles y de respuestas declaradas; no mide retrasos observados directamente.")
         with tabs[6]:
             if remaining.empty:
                 st.info("No hay tiempos restantes válidos.")
             else:
-                st.plotly_chart(_histogram(remaining, "Distribución del tiempo restante", "Tiempo restante (min)"), use_container_width=True)
+                render_plotly(_histogram(remaining, "Distribución del tiempo restante", "Tiempo restante (min)"))
                 negative = int((remaining < 0).sum())
                 render_interpretation(f"El tiempo restante medio es {remaining.mean():.1f} minutos; {negative} de {len(remaining)} respuestas tienen un valor negativo." if negative else f"El tiempo restante medio es {remaining.mean():.1f} minutos y no hay valores negativos en {len(remaining)} respuestas.", "Un valor negativo representa un déficit frente al tiempo disponible declarado, no un dato inválido por sí mismo.", "Esta señal puede apoyar recomendaciones de compra rápida o retiro programado.")
         with tabs[7]:
@@ -188,7 +190,7 @@ def render_acquisition_dashboard(df: pd.DataFrame, col_hora: str = "hora_almuerz
             else:
                 table = pair.median().rename_axis("Indicador").reset_index(name="Mediana")
                 figure = px.bar(table, x="Indicador", y="Mediana", text_auto=".1f", labels={"Mediana": "Minutos"}, title="Espera habitual frente al máximo aceptable")
-                st.plotly_chart(figure, use_container_width=True)
+                render_plotly(figure)
                 render_interpretation(f"La mediana de espera habitual es {pair['Habitual'].median():.1f} min frente a {pair['Máximo aceptable'].median():.1f} min como máximo aceptable ({len(pair)} pares).", "La brecha resume tolerancia declarada y experiencia reportada en las mismas respuestas válidas.", "La diferencia puede orientar umbrales de aviso, sin asumir que un umbral garantice satisfacción.")
         with tabs[8]:
             median, counts = _heatmap_data(working, col_establecimiento)
@@ -197,13 +199,13 @@ def render_acquisition_dashboard(df: pd.DataFrame, col_hora: str = "hora_almuerz
             else:
                 enough_cells = int((counts >= min_cell_heatmap).sum().sum())
                 if enough_cells >= 4:
-                    figure = px.imshow(median, text_auto=".1f", labels={"x": "Intervalo horario", "y": "Establecimiento", "color": "Mediana de espera (min)"}, title="Mediana de espera por intervalo horario y establecimiento", color_continuous_scale="Greens")
-                    st.plotly_chart(figure, use_container_width=True)
+                    figure = px.imshow(median, text_auto=".1f", labels={"x": "Intervalo horario", "y": "Establecimiento", "color": "Mediana de espera (min)"}, title="Mediana de espera por intervalo horario y establecimiento", color_continuous_scale=list(get_theme().heatmap))
+                    render_plotly(figure)
                     cells = int((counts >= min_cell_heatmap).sum().sum())
                     render_interpretation(f"Se muestran {cells} combinaciones con al menos {min_cell_heatmap} respuestas; las demás quedan sin color por falta de información.", "El color representa la mediana de espera por establecimiento e intervalo de 30 minutos.", "El cruce puede orientar dónde y cuándo validar la disponibilidad de SmartFood.", "Las celdas con menos respuestas no se rellenan ni se interpretan como cero.")
                 else:
-                    figure = px.imshow(counts.astype(int), text_auto=True, labels={"x": "Intervalo horario", "y": "Establecimiento", "color": "Respuestas"}, title="Frecuencia observada por horario y establecimiento", color_continuous_scale="Blues")
-                    st.plotly_chart(figure, use_container_width=True)
+                    figure = px.imshow(counts.astype(int), text_auto=True, labels={"x": "Intervalo horario", "y": "Establecimiento", "color": "Respuestas"}, title="Frecuencia observada por horario y establecimiento", color_continuous_scale=list(get_theme().heatmap))
+                    render_plotly(figure)
                     render_interpretation(f"Solo {enough_cells} celdas alcanzan el mínimo de {min_cell_heatmap} respuestas; se muestra la frecuencia observada para no inventar medianas.", "La visualización identifica dónde hay registros, pero no permite comparar tiempos con estabilidad suficiente.", "Estos vacíos pueden orientar una futura recolección de datos antes de habilitar comparaciones operativas.", "La omisión original se producía porque la validación exigía que todas las celdas, incluidos ceros, tuvieran al menos tres registros.")
 
 

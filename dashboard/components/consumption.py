@@ -16,11 +16,14 @@ from src.analysis.consumption import (
 from dashboard.components.ui import (
     add_mean_median_lines,
     establishment_column,
+    get_theme,
     render_interpretation,
     render_kpi_row,
     render_note,
+    render_plotly,
     style_boxplot,
 )
+from dashboard.styles.theme import establishment_color
 
 
 def _render_category_chart(table: pd.DataFrame, column: str, title: str, axis_label: str, horizontal: bool = True) -> None:
@@ -33,9 +36,9 @@ def _render_category_chart(table: pd.DataFrame, column: str, title: str, axis_la
     else:
         figure = px.bar(table, x=column, y="percent", text="count", labels={"percent": "Porcentaje (%)", column: axis_label}, title=f"{title} (n={n})")
     figure.update_xaxes(ticksuffix=" %")
-    figure.update_traces(marker_color="#16A34A", textposition="outside")
+    figure.update_traces(marker_color=get_theme().accent, textposition="outside")
     figure.update_layout(height=max(300, 45 * len(table)), margin=dict(l=10, r=20, t=55, b=30))
-    st.plotly_chart(figure, use_container_width=True)
+    render_plotly(figure)
 
 
 def _faculty_distribution(df: pd.DataFrame, column: str) -> pd.DataFrame:
@@ -73,13 +76,13 @@ def _render_budget(df: pd.DataFrame) -> None:
         add_mean_median_lines(figure, values)
         figure.update_xaxes(tickprefix="$", ticksuffix=" USD")
         figure.update_layout(height=360, margin=dict(l=10, r=20, t=55, b=30))
-        st.plotly_chart(figure, use_container_width=True)
+        render_plotly(figure)
     with right:
         box = px.box(values.to_frame("presupuesto_usd"), x="presupuesto_usd", points="suspectedoutliers", labels={"presupuesto_usd": "Presupuesto por comida (USD)"}, title="Rango y valores atípicos")
         style_boxplot(box)
         box.update_xaxes(tickprefix="$", ticksuffix=" USD")
         box.update_layout(height=360, margin=dict(l=10, r=20, t=55, b=30))
-        st.plotly_chart(box, use_container_width=True)
+        render_plotly(box)
         st.caption("Caja: rango intercuartílico · línea: mediana · marcador: media · rojo: atípicos")
     render_interpretation(
         f"El presupuesto promedio es ${stats['mean']:.2f} y la mediana es ${stats['median']:.2f}, calculados sobre {stats['n']} respuestas válidas.",
@@ -126,10 +129,11 @@ def render_consumption_dashboard(df: pd.DataFrame) -> None:
             else:
                 table = table.copy()
                 table["facultad_n"] = table["facultad"] + " (n=" + table["n_facultad"].astype(str) + ")"
-                figure = px.bar(table, x="percent", y="facultad_n", color=active_establishment, orientation="h", barmode="stack", labels={"percent": "Porcentaje dentro de la facultad (%)", "facultad_n": "Facultad"}, title="Establecimientos frecuentados por facultad")
+                color_map = {str(value): establishment_color(value) for value in table[active_establishment].dropna().unique()}
+                figure = px.bar(table, x="percent", y="facultad_n", color=active_establishment, color_discrete_map=color_map, orientation="h", barmode="stack", labels={"percent": "Porcentaje dentro de la facultad (%)", "facultad_n": "Facultad"}, title="Establecimientos frecuentados por facultad")
                 figure.update_xaxes(ticksuffix=" %")
                 figure.update_layout(height=max(320, 55 * table["facultad"].nunique()), margin=dict(l=10, r=20, t=55, b=30))
-                st.plotly_chart(figure, use_container_width=True)
+                render_plotly(figure)
                 top = table.sort_values("count", ascending=False).iloc[0]
                 render_interpretation(f"La combinación con más respuestas es {top['facultad']}–{top[active_establishment]}, con {int(top['count'])} respuestas.", "Las proporciones se calculan dentro de cada facultad, por lo que permiten comparar preferencias relativas entre grupos de distinto tamaño.", "SmartFood podría validar primero los establecimientos cercanos a las facultades con mayor concentración de respuestas.", "Las celdas pequeñas pueden producir porcentajes inestables; además, el dato específico puede ser estimado.")
         with tabs[3]:

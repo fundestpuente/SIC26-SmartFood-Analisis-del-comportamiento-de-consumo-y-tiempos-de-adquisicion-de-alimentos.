@@ -8,7 +8,7 @@ import plotly.express as px
 import streamlit as st
 
 from src.analysis.impact import analyze_academic_impact, analyze_food_behavior, analyze_impact_cross_tabs, analyze_technology_acceptance
-from dashboard.components.ui import render_interpretation, render_kpi_row
+from dashboard.components.ui import render_interpretation, render_kpi_row, render_plotly
 
 
 def _show_origin(df: pd.DataFrame) -> None:
@@ -30,7 +30,7 @@ def _single_rate_chart(title: str, result: dict, label: str) -> None:
     figure = px.bar(table, x="Porcentaje", y="Indicador", orientation="h", text_auto=".1f", title=title)
     figure.update_xaxes(ticksuffix=" %")
     figure.update_layout(height=260, margin=dict(l=10, r=20, t=55, b=30))
-    st.plotly_chart(figure, use_container_width=True)
+    render_plotly(figure)
 
 
 def _cross_tab(title: str, table: pd.DataFrame) -> None:
@@ -79,7 +79,7 @@ def render_food(df: pd.DataFrame) -> None:
                 figure = px.bar(table, x="Porcentaje", y="Indicador", orientation="h", text_auto=".1f", title="Afectación académica reportada")
                 figure.update_xaxes(ticksuffix=" %")
                 figure.update_layout(height=320, margin=dict(l=10, r=20, t=55, b=30))
-                st.plotly_chart(figure, use_container_width=True)
+                render_plotly(figure)
                 render_interpretation(f"La afectación académica general es {_percent(academic['any']['percent'])} sobre {academic['any']['n']} pares de respuestas válidas.", "El indicador general cuenta una persona una sola vez cuando reporta retraso, inasistencia o ambos.", "Esta lectura puede orientar qué tan importante sería mostrar una estimación temporal antes de comprar.", "Los porcentajes tienen denominadores específicos; no deben sumarse entre sí.")
         with tabs[5]:
             satisfaction = food["satisfaction"]
@@ -88,7 +88,7 @@ def render_food(df: pd.DataFrame) -> None:
             else:
                 figure = px.bar(satisfaction, x="satisfaccion_actual", y="count", text="count", title="Satisfacción actual", labels={"satisfaccion_actual": "Puntuación (1–5)", "count": "Respuestas"})
                 figure.update_layout(height=320, margin=dict(l=10, r=20, t=55, b=30))
-                st.plotly_chart(figure, use_container_width=True)
+                render_plotly(figure)
                 with st.expander("Ver datos detallados"):
                     st.dataframe(satisfaction, hide_index=True, use_container_width=True)
                 top = satisfaction.sort_values("count", ascending=False).iloc[0]
@@ -135,7 +135,7 @@ def render_technology(df: pd.DataFrame) -> None:
             else:
                 figure = px.bar(table.sort_values("count"), x="count", y="plataforma_preferida", orientation="h", text="count", title="Plataforma preferida", labels={"count": "Respuestas", "plataforma_preferida": "Plataforma"})
                 figure.update_layout(height=max(300, 50 * len(table)), margin=dict(l=10, r=20, t=55, b=30))
-                st.plotly_chart(figure, use_container_width=True)
+                render_plotly(figure)
                 with st.expander("Ver datos detallados"):
                     st.dataframe(table, hide_index=True, use_container_width=True)
                 top = table.sort_values("count", ascending=False).iloc[0]
@@ -147,7 +147,7 @@ def render_technology(df: pd.DataFrame) -> None:
             else:
                 figure = px.bar(table.sort_values("count"), x="count", y="feature", orientation="h", text="count", title="Funcionalidades solicitadas", labels={"count": "Estudiantes", "feature": "Funcionalidad"})
                 figure.update_layout(height=max(330, 50 * len(table)), margin=dict(l=10, r=20, t=55, b=30))
-                st.plotly_chart(figure, use_container_width=True)
+                render_plotly(figure)
                 with st.expander("Ver datos detallados"):
                     st.dataframe(table, hide_index=True, use_container_width=True)
                 top = table.sort_values("count", ascending=False).iloc[0]

@@ -7,43 +7,77 @@ from html import escape
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from dashboard.styles.theme import DARK_COLORS, LIGHT_COLORS, Theme, get_theme, style_plotly
 
 
-def inject_styles() -> None:
-    """Apply the shared visual language once per Streamlit run."""
+def _css_variables(values: dict[str, str]) -> str:
+    return "\n".join(f"--sf-{key.replace('_', '-')}: {value};" for key, value in values.items())
+
+
+def inject_styles(theme: Theme | None = None) -> None:
+    """Apply the shared SmartFood design system to native Streamlit components."""
+    active = theme or get_theme()
     st.markdown(
-        """
+        f"""
         <style>
-        [data-testid="stMetric"] {
-            background: #F8FAFC;
-            border: 1px solid #E2E8F0;
-            border-radius: 0.8rem;
+        :root {{
+            {_css_variables(DARK_COLORS if active.name == "dark" else LIGHT_COLORS)}
+            color-scheme: {active.name};
+        }}
+        @media (prefers-color-scheme: dark) {{
+            :root {{
+                {_css_variables(DARK_COLORS)}
+                color-scheme: dark;
+            }}
+        }}
+        html[data-theme="dark"], body[data-theme="dark"] {{
+            {_css_variables(DARK_COLORS)}
+            color-scheme: dark;
+        }}
+        .stApp {{ background: var(--sf-background); color: var(--sf-text-primary); }}
+        [data-testid="stHeader"] {{ background: var(--sf-background); }}
+        [data-testid="stSidebar"] {{ background: var(--sf-sidebar-background); }}
+        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] {{ color: var(--sf-sidebar-text); }}
+        [data-testid="stSidebar"] label, [data-testid="stSidebar"] p {{ color: var(--sf-sidebar-text-secondary); }}
+        [data-testid="stSidebar"] hr {{ border-color: color-mix(in srgb, var(--sf-sidebar-text) 18%, transparent); }}
+        [data-testid="stSidebar"] button {{ border-color: var(--sf-sidebar-active); }}
+        [data-testid="stMetric"] {{
+            background: var(--sf-surface);
+            border: 1px solid var(--sf-border);
+            border-radius: 12px;
             padding: 0.85rem 1rem;
             min-height: 6.2rem;
-        }
-        [data-testid="stMetricLabel"] { color: #475569; font-weight: 600; }
-        [data-testid="stMetricValue"] { color: #166534; font-size: 1.75rem; }
-        [data-testid="stMetricDelta"] { font-size: 0.8rem; }
-        div[data-testid="stExpander"] { border: 1px solid #E2E8F0; border-radius: 0.7rem; }
-        .smartfood-note {
-            background: #F0FDF4;
-            border-left: 4px solid #16A34A;
-            border-radius: 0.4rem;
+            box-shadow: 0 1px 2px color-mix(in srgb, var(--sf-brand-deep-navy) 8%, transparent);
+        }}
+        [data-testid="stMetricLabel"] {{ color: var(--sf-text-secondary); font-weight: 600; font-size: 0.82rem; }}
+        [data-testid="stMetricValue"] {{ color: var(--sf-primary); font-size: 1.75rem; font-weight: 700; }}
+        [data-testid="stMetricDelta"] {{ font-size: 0.8rem; }}
+        div[data-testid="stExpander"] {{ background: var(--sf-surface); border: 1px solid var(--sf-border); border-radius: 12px; }}
+        div[data-testid="stTabs"] button[role="tab"] {{ color: var(--sf-text-secondary); font-weight: 500; }}
+        div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {{ color: var(--sf-primary-interactive); font-weight: 700; border-bottom-color: var(--sf-brand-teal); }}
+        div[data-testid="stTabs"] [data-baseweb="tab-highlight"] {{ background-color: var(--sf-brand-teal); }}
+        .smartfood-analysis-container {{ background: var(--sf-surface); border: 1px solid var(--sf-border); border-radius: 14px; padding: 1rem 1.25rem; }}
+        .smartfood-note {{
+            background: var(--sf-success-background);
+            border-left: 4px solid var(--sf-success);
+            border-radius: 8px;
             padding: 0.7rem 0.9rem;
-            color: #14532D;
+            color: var(--sf-text-primary);
             margin: 0.4rem 0 1rem;
-        }
-        .smartfood-interpretation {
-            background: #F8FAFC;
-            border: 1px solid #CBD5E1;
-            border-left: 4px solid #16A34A;
-            border-radius: 0.65rem;
+        }}
+        .smartfood-interpretation {{
+            background: var(--sf-surface-secondary);
+            border: 1px solid var(--sf-border-strong);
+            border-left: 4px solid var(--sf-brand-teal);
+            border-radius: 12px;
             padding: 0.85rem 1rem;
-            color: #334155;
+            color: var(--sf-text-primary);
             line-height: 1.45;
             margin: 0.65rem 0 1rem;
-        }
-        .smartfood-interpretation strong { color: #14532D; }
+        }}
+        .smartfood-interpretation strong {{ color: var(--sf-primary); }}
+        .smartfood-interpretation strong:nth-of-type(3) {{ color: var(--sf-accent); }}
+        @media (max-width: 720px) {{ [data-testid="stMetric"] {{ min-height: 5.4rem; padding: 0.7rem; }} }}
         </style>
         """,
         unsafe_allow_html=True,
@@ -76,6 +110,12 @@ def render_kpi_row(
 def render_note(message: str) -> None:
     """Show a compact, consistent explanatory note."""
     st.markdown(f'<div class="smartfood-note">{message}</div>', unsafe_allow_html=True)
+
+
+def render_plotly(figure: go.Figure, **kwargs: object) -> None:
+    """Render a Plotly figure with the active SmartFood theme."""
+    kwargs.setdefault("use_container_width", True)
+    st.plotly_chart(style_plotly(figure), **kwargs)
 
 
 def render_interpretation(
@@ -114,9 +154,10 @@ def add_mean_median_lines(
         return figure
     mean = float(clean.mean())
     median = float(clean.median())
+    active = get_theme()
     for value, label, color, dash in [
-        (mean, f"Media {mean:.1f}", "#EA580C", "dash"),
-        (median, f"Mediana {median:.1f}", "#1D4ED8", "dot"),
+        (mean, f"Media {mean:.1f}", active.chart_mean, "dash"),
+        (median, f"Mediana {median:.1f}", active.chart_median, "solid"),
     ]:
         if axis == "y":
             figure.add_hline(
@@ -137,15 +178,19 @@ def add_mean_median_lines(
     return figure
 
 
-def style_boxplot(figure: go.Figure) -> go.Figure:
+def style_boxplot(figure: go.Figure, theme: Theme | None = None) -> go.Figure:
     """Use consistent box, mean and outlier styling."""
+    active = theme or get_theme()
     figure.update_traces(
         boxmean=True,
-        marker=dict(color="#16A34A", outliercolor="#B91C1C", size=6),
-        line=dict(color="#166534"),
+        marker=dict(color=active.chart_box, outliercolor=active.chart_outlier, size=6, line=dict(color=active.chart_outlier, width=1)),
+        line=dict(color=active.chart_box_border, width=2),
         selector=dict(type="box"),
     )
-    figure.update_layout(showlegend=False)
+    figure.add_trace(go.Scatter(x=[None], y=[None], mode="markers", marker=dict(symbol="diamond", color=active.chart_mean, size=9), name="Media"))
+    figure.add_trace(go.Scatter(x=[None], y=[None], mode="lines", line=dict(color=active.chart_median, width=3), name="Mediana"))
+    figure.add_trace(go.Scatter(x=[None], y=[None], mode="markers", marker=dict(symbol="circle", color=active.chart_outlier, size=6), name="Atípicos"))
+    figure.update_layout(showlegend=True, legend=dict(orientation="h", y=-0.2))
     return figure
 
 
