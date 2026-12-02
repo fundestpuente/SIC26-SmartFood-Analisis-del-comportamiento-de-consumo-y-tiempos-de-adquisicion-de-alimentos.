@@ -1,8 +1,8 @@
-"""Central design tokens and chart styling for SmartFood Analytics.
+"""Single Light Mode design tokens for SmartFood Analytics.
 
-The tokens intentionally describe SmartFood's visual language rather than claiming
-to be an official ESPOL brand guide.  Components consume semantic tokens so a
-theme change does not require page-specific HEX values.
+SmartFood intentionally uses one stable light theme. Keeping the tokens in one
+module still gives every page a shared visual language without exposing a theme
+switch that is not part of the product interface.
 """
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ from typing import Any
 
 import matplotlib as mpl
 import plotly.graph_objects as go
-import streamlit as st
 
 
 @dataclass(frozen=True)
@@ -42,67 +41,36 @@ LIGHT_COLORS = {
     "chart_mean": "#B45309", "chart_median": "#123B70", "chart_box": "#38BDF8", "chart_box_border": "#2563EB", "chart_whisker": "#64748B", "chart_outlier": "#DC2626",
 }
 
-DARK_COLORS = {
-    "brand_navy": "#123B70", "brand_blue": "#60A5FA", "brand_sky": "#38BDF8", "brand_emerald": "#34D399", "brand_teal": "#2DD4BF", "brand_deep_navy": "#0F172A",
-    "background": "#0B1220", "surface": "#111C2E", "surface_secondary": "#18263A", "surface_hover": "#20324A", "border": "#2B3B52", "border_strong": "#40536C",
-    "text_primary": "#F1F5F9", "text_secondary": "#A3B3C7", "text_muted": "#94A3B8", "primary": "#60A5FA", "primary_interactive": "#3B82F6", "primary_hover": "#93C5FD", "primary_soft": "#1E3A5F", "secondary": "#38BDF8",
-    "accent": "#34D399", "accent_hover": "#6EE7B7", "accent_soft": "#123A32", "teal": "#2DD4BF", "sidebar_background": "#0D192C", "sidebar_surface": "#14253D", "sidebar_active": "#203B60", "sidebar_text": "#F1F5F9", "sidebar_text_secondary": "#A3B3C7",
-    "success": "#34D399", "success_background": "#10352C", "warning": "#FBBF24", "warning_background": "#3A2A16", "danger": "#F87171", "danger_background": "#3B1F2A", "info": "#60A5FA", "info_background": "#172D4D",
-    "chart_grid": "#2B3B52", "chart_text": "#A3B3C7", "chart_background": "#111C2E", "chart_missing": "#253348",
-    "chart_mean": "#FBBF24", "chart_median": "#E2E8F0", "chart_box": "#2563EB", "chart_box_border": "#60A5FA", "chart_whisker": "#94A3B8", "chart_outlier": "#F87171",
-}
-
 CATEGORICAL_LIGHT = ("#2563EB", "#0284C7", "#0D9488", "#059669", "#6366F1", "#D97706", "#7C3AED", "#64748B")
-CATEGORICAL_DARK = ("#60A5FA", "#38BDF8", "#2DD4BF", "#34D399", "#818CF8", "#FBBF24", "#A78BFA", "#94A3B8")
 HEATMAP_LIGHT = ("#EFF6FF", "#BFDBFE", "#7DD3FC", "#38BDF8", "#0EA5E9", "#0284C7", "#155E75", "#134E4A")
-HEATMAP_DARK = ("#172554", "#1E3A8A", "#1D4ED8", "#2563EB", "#0284C7", "#0891B2", "#14B8A6", "#5EEAD4")
-
 ESTABLISHMENT_LIGHT = {
     "Comedor CELEX": "#2563EB", "Fresh Food Lab": "#0D9488", "Date el Gusto UNI": "#0284C7", "Delifoodies": "#6366F1",
     "Comedor FADCOM": "#059669", "FEPOL": "#D97706", "Naturíssimo": "#7C3AED", "Sweet & Coffee": "#92400E", "Otros": "#64748B",
 }
-ESTABLISHMENT_DARK = {
-    "Comedor CELEX": "#60A5FA", "Fresh Food Lab": "#2DD4BF", "Date el Gusto UNI": "#38BDF8", "Delifoodies": "#818CF8",
-    "Comedor FADCOM": "#34D399", "FEPOL": "#FBBF24", "Naturíssimo": "#A78BFA", "Sweet & Coffee": "#FDBA74", "Otros": "#94A3B8",
-}
 
-THEMES = {
-    "light": Theme("light", LIGHT_COLORS, CATEGORICAL_LIGHT, HEATMAP_LIGHT, ESTABLISHMENT_LIGHT),
-    "dark": Theme("dark", DARK_COLORS, CATEGORICAL_DARK, HEATMAP_DARK, ESTABLISHMENT_DARK),
-}
+LIGHT_THEME = Theme("light", LIGHT_COLORS, CATEGORICAL_LIGHT, HEATMAP_LIGHT, ESTABLISHMENT_LIGHT)
 
 
 def current_theme_name() -> str:
-    """Read the public Streamlit theme context when it is available.
-
-    In bare Python/test execution Streamlit has no browser context, so light is
-    the deterministic fallback. The native Settings > Theme selector remains the
-    source of truth in a running app.
-    """
-    try:
-        context_theme: Any = getattr(st.context, "theme", {})
-        name = context_theme.get("type") if hasattr(context_theme, "get") else None
-        if name in THEMES:
-            return name
-    except Exception:
-        pass
+    """Return the only supported application theme."""
     return "light"
 
 
 def get_theme(name: str | None = None) -> Theme:
-    return THEMES.get(name or current_theme_name(), THEMES["light"])
+    """Return Light Mode; ``name`` remains accepted for compatibility."""
+    return LIGHT_THEME
 
 
 def establishment_color(label: object, theme: Theme | None = None) -> str:
-    active = theme or get_theme()
+    active = theme or LIGHT_THEME
     return active.establishments.get(str(label), active.establishments["Otros"])
 
 
 def style_plotly(figure: go.Figure, theme: Theme | None = None) -> go.Figure:
-    """Apply synchronized chart backgrounds, text, grid and categorical colors."""
-    active = theme or get_theme()
+    """Apply the stable Light Mode chart styling."""
+    active = theme or LIGHT_THEME
     figure.update_layout(
-        template="plotly_dark" if active.name == "dark" else "plotly_white",
+        template="plotly_white",
         paper_bgcolor=active.chart_background,
         plot_bgcolor=active.chart_background,
         font=dict(color=active.chart_text, family="Inter, Source Sans 3, sans-serif"),
@@ -115,8 +83,8 @@ def style_plotly(figure: go.Figure, theme: Theme | None = None) -> go.Figure:
 
 
 def matplotlib_theme(theme: Theme | None = None) -> dict[str, Any]:
-    """Return rcParams for a local Matplotlib/Seaborn context."""
-    active = theme or get_theme()
+    """Return rcParams for local Matplotlib/Seaborn contexts."""
+    active = theme or LIGHT_THEME
     return {
         "figure.facecolor": active.chart_background,
         "axes.facecolor": active.chart_background,

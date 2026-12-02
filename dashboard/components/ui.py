@@ -7,7 +7,7 @@ from html import escape
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from dashboard.styles.theme import DARK_COLORS, LIGHT_COLORS, Theme, get_theme, style_plotly
+from dashboard.styles.theme import LIGHT_COLORS, Theme, get_theme, style_plotly
 
 
 def _css_variables(values: dict[str, str]) -> str:
@@ -21,26 +21,30 @@ def inject_styles(theme: Theme | None = None) -> None:
         f"""
         <style>
         :root {{
-            {_css_variables(DARK_COLORS if active.name == "dark" else LIGHT_COLORS)}
-            color-scheme: {active.name};
-        }}
-        @media (prefers-color-scheme: dark) {{
-            :root {{
-                {_css_variables(DARK_COLORS)}
-                color-scheme: dark;
-            }}
-        }}
-        html[data-theme="dark"], body[data-theme="dark"] {{
-            {_css_variables(DARK_COLORS)}
-            color-scheme: dark;
+            {_css_variables(LIGHT_COLORS)}
+            color-scheme: light;
         }}
         .stApp {{ background: var(--sf-background); color: var(--sf-text-primary); }}
         [data-testid="stHeader"] {{ background: var(--sf-background); }}
-        [data-testid="stSidebar"] {{ background: var(--sf-sidebar-background); }}
-        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] {{ color: var(--sf-sidebar-text); }}
-        [data-testid="stSidebar"] label, [data-testid="stSidebar"] p {{ color: var(--sf-sidebar-text-secondary); }}
-        [data-testid="stSidebar"] hr {{ border-color: color-mix(in srgb, var(--sf-sidebar-text) 18%, transparent); }}
-        [data-testid="stSidebar"] button {{ border-color: var(--sf-sidebar-active); }}
+        [data-testid="stSidebar"], [data-testid="stSidebarContent"] {{ background: var(--sf-sidebar-background) !important; }}
+        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
+        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h1,
+        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2,
+        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h3 {{ color: var(--sf-sidebar-text) !important; }}
+        [data-testid="stSidebar"] label,
+        [data-testid="stSidebar"] [data-testid="stWidgetLabel"],
+        [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
+        [data-testid="stSidebar"] [role="radiogroup"] label {{ color: var(--sf-sidebar-text-secondary) !important; }}
+        [data-testid="stSidebar"] [data-baseweb="select"] > div,
+        [data-testid="stSidebar"] input,
+        [data-testid="stSidebar"] textarea {{ background: var(--sf-sidebar-surface) !important; color: var(--sf-sidebar-text) !important; border-color: var(--sf-sidebar-active) !important; }}
+        [data-testid="stSidebar"] [data-baseweb="select"] *,
+        [data-testid="stSidebar"] [data-baseweb="popover"] *,
+        [data-testid="stSidebar"] [role="option"] {{ color: var(--sf-sidebar-text) !important; }}
+        [data-testid="stSidebar"] button {{ color: var(--sf-sidebar-text) !important; border-color: var(--sf-sidebar-active) !important; }}
+        [data-testid="stSidebar"] button[kind="primary"] {{ background: var(--sf-sidebar-active) !important; }}
+        [data-testid="stSidebar"] hr {{ border-color: var(--sf-sidebar-text-secondary) !important; opacity: .35; }}
         [data-testid="stMetric"] {{
             background: var(--sf-surface);
             border: 1px solid var(--sf-border);
