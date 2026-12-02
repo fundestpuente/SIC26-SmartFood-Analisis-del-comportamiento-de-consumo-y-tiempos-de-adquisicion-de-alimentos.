@@ -2,7 +2,7 @@
 
 Una fila representa un estudiante anónimo. El CSV se lee en UTF-8. Son obligatorias `id_estudiante` y `facultad`; las demás columnas del diccionario son opcionales y sus análisis se omiten si faltan. Los identificadores no deben repetirse y `facultad` debe ser una de FIEC, FIMCP, FICT, FCNM, FCSH, FADCOM, FIMCM o FCV.
 
-El archivo predeterminado es el dataset general **sintético** proporcionado por el equipo; `origen_datos` indica «Sintético». Al cargar otro archivo, la procedencia debe declararse según su fuente real, sin atribuirle automáticamente este origen.
+El archivo predeterminado contiene **datos reales**, según confirmó el equipo; `origen_datos` indica «Real». La forma de recolección aún no ha sido verificada documentalmente. Al cargar otro archivo, la procedencia debe declararse según su propia fuente, sin atribuirle automáticamente este origen.
 
 Los tiempos están en minutos y el presupuesto en USD. Los números negativos, días de compra superiores a días de asistencia, satisfacción fuera de 1–5 y horarios ajenos a HH:MM se reportan como errores. Los campos vacíos se conservan como valores ausentes; cero es un valor distinto. Los booleanos aceptan Sí/No, si/no, true/false y 1/0. Las selecciones múltiples usan punto y coma. El preprocesamiento devuelve una copia y no elimina valores atípicos.
 

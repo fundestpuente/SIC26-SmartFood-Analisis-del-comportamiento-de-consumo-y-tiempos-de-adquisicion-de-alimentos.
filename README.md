@@ -6,7 +6,7 @@ Integrantes: Domenica Amores, José Santiago Checa Coello, Valeria de los Ángel
 
 ## Datos y límites
 
-`data/raw/smartfood_encuesta.csv` es el **dataset general sintético** proporcionado por el equipo (50 registros, `origen_datos = Sintético`). No representa observaciones reales ni permite inferencias sobre toda ESPOL. El contrato y el diccionario están en `docs/`. Puede reemplazarse por un CSV compatible desde el dashboard. Las categorías de establecimiento no identifican locales concretos.
+`data/raw/smartfood_encuesta.csv` contiene **datos reales** de 50 participantes, según confirmó el equipo (`origen_datos = Real`). La forma de recolección aún no ha sido verificada documentalmente. Por el tamaño y la selección de la muestra, los resultados no se generalizan a toda ESPOL. El contrato y el diccionario están en `docs/`. Puede reemplazarse por un CSV compatible desde el dashboard. Las categorías de establecimiento no identifican locales concretos.
 
 ## Instalación (Windows)
 
