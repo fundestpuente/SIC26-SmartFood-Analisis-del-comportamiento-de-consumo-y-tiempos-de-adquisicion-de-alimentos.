@@ -1,8 +1,15 @@
-import streamlit as st
+"""Overview page: explain the problem before showing detail."""
+from __future__ import annotations
+
 import pandas as pd
-from src.analysis.consumption import get_budget_statistics
-from src.analysis.impact import analyze_academic_impact, analyze_technology_acceptance
+import plotly.express as px
+import plotly.graph_objects as go
+import streamlit as st
+
+from src.analysis.consumption import get_budget_statistics, get_queue_decisions
+from src.analysis.impact import analyze_academic_impact, analyze_food_behavior, analyze_technology_acceptance
 from src.metrics import calculate_acquisition_time
+from dashboard.components.ui import render_kpi_row, render_note
 
 
 ESTABLISHMENTS_CONTEXT = pd.DataFrame(
@@ -20,29 +27,142 @@ ESTABLISHMENTS_CONTEXT = pd.DataFrame(
 )
 
 
-def render(df):
+def _time_budget_figure(df: pd.DataFrame) -> tuple[go.Figure | None, dict[str, float] | None]:
+    columns = [
+        "tiempo_disponible_min",
+        "tiempo_desplazamiento_min",
+        "tiempo_fila_min",
+        "tiempo_entrega_min",
+    ]
+    if not all(column in df for column in columns):
+        return None, None
+    values = df[columns].apply(pd.to_numeric, errors="coerce").dropna()
+    values = values[values["tiempo_disponible_min"] > 0]
+    if values.empty:
+        return None, None
+
+    total = values[["tiempo_desplazamiento_min", "tiempo_fila_min", "tiempo_entrega_min"]].sum(axis=1)
+    remaining = values["tiempo_disponible_min"] - total
+    mean_available = float(values["tiempo_disponible_min"].mean())
+    mean_total = float(total.mean())
+    mean_remaining = float(remaining.clip(lower=0).mean())
+    mean_deficit = float((-remaining.clip(upper=0)).mean())
+    labels = ["Desplazamiento", "Fila", "Entrega"]
+    means = [
+        float(values["tiempo_desplazamiento_min"].mean()),
+        float(values["tiempo_fila_min"].mean()),
+        float(values["tiempo_entrega_min"].mean()),
+    ]
+    if mean_deficit > 0:
+        labels.append("Déficit")
+        means.append(mean_deficit)
+    else:
+        labels.append("Tiempo restante")
+        means.append(mean_remaining)
+    colors = ["#86EFAC", "#16A34A", "#15803D", "#DC2626" if mean_deficit > 0 else "#CBD5E1"]
+
+    figure = go.Figure()
+    for label, value, color in zip(labels, means, colors):
+        figure.add_bar(
+            y=["Promedio por estudiante"],
+            x=[value],
+            name=label,
+            orientation="h",
+            marker_color=color,
+            hovertemplate=f"{label}: %{{x:.1f}} min<extra></extra>",
+        )
+    figure.add_vline(
+        x=mean_available,
+        line_color="#0F172A",
+        line_dash="dash",
+        annotation_text=f"Disponible: {mean_available:.1f} min",
+        annotation_position="top",
+    )
+    figure.update_layout(
+        barmode="stack",
+        height=260,
+        margin=dict(l=20, r=20, t=60, b=30),
+        title="El tiempo de adquirir alimentos consume parte del descanso académico",
+        xaxis_title="Minutos por estudiante",
+        yaxis_title="",
+        legend_title="Componente",
+    )
+    return figure, {
+        "n": float(len(values)),
+        "mean_available": mean_available,
+        "mean_total": mean_total,
+        "mean_deficit": mean_deficit,
+        "over_available_pct": float((remaining < 0).mean() * 100),
+    }
+
+
+def render(df: pd.DataFrame) -> None:
     st.header("Resumen general")
+    st.caption("Una lectura rápida del tiempo, el consumo y las decisiones que motivan SmartFood.")
+    st.caption(f"Muestra activa: n={len(df)} estudiantes")
+
     budget = get_budget_statistics(df)
     academic = analyze_academic_impact(df)["any"]
     order = analyze_technology_acceptance(df)["advance_order"]
-    def average(column, suffix, decimals=1):
-        values = pd.to_numeric(df[column], errors="coerce") if column in df else pd.Series(dtype=float)
-        return (f"{values.mean():.{decimals}f}{suffix}" if values.count() else "Sin datos", values.count())
-
+    food = analyze_food_behavior(df)
     total = calculate_acquisition_time(df)
-    wait, wait_n = average("tiempo_fila_min", " min")
-    satisfaction, satisfaction_n = average("satisfaccion_actual", "/5")
-    metrics = [("Estudiantes", str(len(df)), len(df)), ("Facultades", str(df["facultad"].nunique()), len(df)),
-               ("Presupuesto promedio", f"${budget['mean']:.2f}" if budget["n"] else "Sin datos", budget["n"]),
-               ("Espera promedio", wait, wait_n),
-               ("Adquisición promedio", f"{total.mean():.1f} min" if total.count() else "Sin datos", total.count()),
-               ("Satisfacción promedio", satisfaction, satisfaction_n),
-               ("Afectación académica", f"{academic['percent']:.1f}%" if academic["n"] else "Sin datos", academic["n"]),
-               ("Pedido anticipado favorable", f"{order['percent']:.1f}%" if order["n"] else "Sin datos", order["n"])]
-    for row in (metrics[:4], metrics[4:]):
-        for col, (label, value, n) in zip(st.columns(4), row):
-            col.metric(label, value)
-            col.caption(f"n={n}")
+    wait = pd.to_numeric(df.get("tiempo_fila_min", pd.Series(dtype=float)), errors="coerce").dropna()
+    satisfaction = pd.to_numeric(df.get("satisfaccion_actual", pd.Series(dtype=float)), errors="coerce").dropna()
+
+    render_kpi_row(
+        [
+            {"label": "Estudiantes analizados", "value": len(df)},
+            {"label": "Facultades representadas", "value": int(df["facultad"].nunique())},
+            {"label": "Presupuesto promedio", "value": f"${budget['mean']:.2f}" if budget["n"] else "Sin datos", "caption": f"n válido={budget['n']}" if budget["n"] != len(df) else None},
+            {"label": "Espera promedio", "value": f"{wait.mean():.1f} min" if not wait.empty else "Sin datos", "caption": f"n válido={len(wait)}" if len(wait) != len(df) else None},
+            {"label": "Adquisición promedio", "value": f"{total.mean():.1f} min" if total.count() else "Sin datos", "caption": f"n válido={total.count()}" if total.count() != len(df) else None},
+            {"label": "Satisfacción promedio", "value": f"{satisfaction.mean():.1f}/5" if not satisfaction.empty else "Sin datos", "caption": f"n válido={len(satisfaction)}" if len(satisfaction) != len(df) else None},
+            {"label": "Afectación académica", "value": f"{academic['percent']:.1f}%" if academic["n"] else "Sin datos", "caption": f"n válido={academic['n']}" if academic["n"] != len(df) else None},
+            {"label": "Pedido anticipado favorable", "value": f"{order['percent']:.1f}%" if order["n"] else "Sin datos", "caption": f"n válido={order['n']}" if order["n"] != len(df) else None},
+        ],
+        columns=4,
+    )
+
+    figure, stats = _time_budget_figure(df)
+    st.subheader("¿Cuánto tiempo se dedica a conseguir alimentos?")
+    if figure is None or stats is None:
+        st.info("No hay un conjunto completo de tiempos para construir esta comparación.")
+    else:
+        st.plotly_chart(figure, use_container_width=True)
+        if stats["mean_deficit"] > 0:
+            render_note(
+                f"En {stats['over_available_pct']:.1f}% de las {int(stats['n'])} respuestas válidas, "
+                f"la adquisición supera el tiempo disponible; el déficit promedio es de {stats['mean_deficit']:.1f} min."
+            )
+        else:
+            render_note(
+                f"En las {int(stats['n'])} respuestas válidas, la adquisición usa en promedio "
+                f"{stats['mean_total']:.1f} de {stats['mean_available']:.1f} min disponibles."
+            )
+
+    left, right = st.columns(2)
+    with left:
+        st.subheader("¿Qué ocurre ante una fila larga?")
+        queue = get_queue_decisions(df)
+        if queue.empty:
+            st.info("No hay respuestas válidas.")
+        else:
+            fig = px.bar(queue, x="percent", y="decision_ante_fila", orientation="h", text="count")
+            fig.update_layout(height=280, margin=dict(l=10, r=20, t=20, b=20), xaxis_title="Porcentaje", yaxis_title="")
+            fig.update_xaxes(ticksuffix=" %")
+            st.plotly_chart(fig, use_container_width=True)
+    with right:
+        st.subheader("¿Qué señales refuerzan el problema?")
+        signals = pd.DataFrame(
+            {
+                "Señal": ["Sustitución por snacks", "Omisión del almuerzo", "Pedido anticipado favorable"],
+                "Porcentaje": [food["snacks"]["percent"], food["omission"]["percent"], order["percent"]],
+            }
+        )
+        fig = px.bar(signals, x="Porcentaje", y="Señal", orientation="h", text_auto=".1f")
+        fig.update_layout(height=280, margin=dict(l=10, r=20, t=20, b=20), xaxis_title="Porcentaje", yaxis_title="")
+        fig.update_xaxes(ticksuffix=" %")
+        st.plotly_chart(fig, use_container_width=True)
 
     with st.expander("Establecimientos de alimentación del campus"):
         st.caption(

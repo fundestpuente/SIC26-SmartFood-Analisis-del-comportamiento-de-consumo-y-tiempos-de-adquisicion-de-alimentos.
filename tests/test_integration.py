@@ -44,6 +44,16 @@ def test_all_filters_and_empty_state():
     assert len(df) == 50
 
 
+def test_estimated_establishment_distribution_is_available_without_replacing_categories():
+    df = load_and_validate()
+    assert "establecimiento_frecuente" in df.columns
+    assert "establecimiento_especifico_estimado" in df.columns
+    assert df["establecimiento_especifico_estimado"].nunique() == 8
+    selected = filter_data(df, specific_establishments=["Comedor CELEX"])
+    assert not selected.empty
+    assert selected["establecimiento_especifico_estimado"].eq("Comedor CELEX").all()
+
+
 def test_dashboard_navigation_and_reset():
     app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard/app.py")).run(timeout=30)
     assert not app.exception
