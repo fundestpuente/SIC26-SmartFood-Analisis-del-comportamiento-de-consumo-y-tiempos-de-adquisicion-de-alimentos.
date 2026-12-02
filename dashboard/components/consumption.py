@@ -19,6 +19,7 @@ from dashboard.components.ui import (
     render_interpretation,
     render_kpi_row,
     render_note,
+    style_boxplot,
 )
 
 
@@ -66,11 +67,20 @@ def _render_budget(df: pd.DataFrame) -> None:
         {"label": "Rango", "value": f"${stats['min']:.2f}–${stats['max']:.2f}"},
     ], columns=4)
     values = pd.to_numeric(df["presupuesto_usd"], errors="coerce").dropna()
-    figure = px.histogram(values.to_frame("presupuesto_usd"), x="presupuesto_usd", nbins=min(10, max(4, values.nunique())), labels={"presupuesto_usd": "Presupuesto por comida (USD)", "count": "Respuestas"}, title="Distribución del presupuesto por comida")
-    add_mean_median_lines(figure, values)
-    figure.update_xaxes(tickprefix="$", ticksuffix=" USD")
-    figure.update_layout(height=360, margin=dict(l=10, r=20, t=55, b=30))
-    st.plotly_chart(figure, use_container_width=True)
+    left, right = st.columns(2)
+    with left:
+        figure = px.histogram(values.to_frame("presupuesto_usd"), x="presupuesto_usd", nbins=min(10, max(4, values.nunique())), labels={"presupuesto_usd": "Presupuesto por comida (USD)", "count": "Respuestas"}, title="Distribución del presupuesto por comida")
+        add_mean_median_lines(figure, values)
+        figure.update_xaxes(tickprefix="$", ticksuffix=" USD")
+        figure.update_layout(height=360, margin=dict(l=10, r=20, t=55, b=30))
+        st.plotly_chart(figure, use_container_width=True)
+    with right:
+        box = px.box(values.to_frame("presupuesto_usd"), x="presupuesto_usd", points="suspectedoutliers", labels={"presupuesto_usd": "Presupuesto por comida (USD)"}, title="Rango y valores atípicos")
+        style_boxplot(box)
+        box.update_xaxes(tickprefix="$", ticksuffix=" USD")
+        box.update_layout(height=360, margin=dict(l=10, r=20, t=55, b=30))
+        st.plotly_chart(box, use_container_width=True)
+        st.caption("Caja: rango intercuartílico · línea: mediana · marcador: media · rojo: atípicos")
     render_interpretation(
         f"El presupuesto promedio es ${stats['mean']:.2f} y la mediana es ${stats['median']:.2f}, calculados sobre {stats['n']} respuestas válidas.",
         "La comparación entre media y mediana permite observar si unos pocos presupuestos altos o bajos desplazan el promedio.",
