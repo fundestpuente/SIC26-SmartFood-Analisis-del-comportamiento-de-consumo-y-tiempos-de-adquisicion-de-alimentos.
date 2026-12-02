@@ -61,7 +61,7 @@ def main():
         st.sidebar.caption("Procedencia: " + ", ".join(df["origen_datos"].dropna().unique().astype(str)))
     st.sidebar.button("Restablecer filtros", on_click=clear_filters)
     selections = {}
-    for column, label, key in [("facultad", "Facultad", "filter_facultad"), ("establecimiento_frecuente", "Establecimiento", "filter_establecimiento"), ("hora_almuerzo", "Horario", "filter_horario")]:
+    for column, label, key in [("facultad", "Facultad", "filter_facultad"), ("establecimiento_frecuente", "Categoría de establecimiento", "filter_establecimiento"), ("hora_almuerzo", "Horario", "filter_horario")]:
         selections[column] = st.sidebar.multiselect(label, sorted(df[column].dropna().unique().tolist()), key=key) if column in df else []
     bounds = {}
     for column, label, key in [("presupuesto_usd", "Presupuesto, USD", "filter_presupuesto"), ("tiempo_disponible_min", "Tiempo disponible, min", "filter_tiempo")]:

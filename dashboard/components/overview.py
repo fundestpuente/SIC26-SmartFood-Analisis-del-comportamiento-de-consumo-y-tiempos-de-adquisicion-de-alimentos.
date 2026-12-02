@@ -5,6 +5,21 @@ from src.analysis.impact import analyze_academic_impact, analyze_technology_acce
 from src.metrics import calculate_acquisition_time
 
 
+ESTABLISHMENTS_CONTEXT = pd.DataFrame(
+    [
+        ["Comedor CELEX", "Alta afluencia y filas en almuerzo (observación preliminar)."],
+        ["Fresh Food Lab", "Alta afluencia y filas en almuerzo (observación preliminar)."],
+        ["Date el Gusto UNI", "Comida rápida, combos y snacks; alta concentración (observación preliminar)."],
+        ["Delifoodies", "Recibe estudiantes, incluido prepolitécnico; congestión menor que CELEX (observación preliminar)."],
+        ["Comedor FADCOM", "Frecuentado principalmente por estudiantes de FADCOM (observación preliminar)."],
+        ["FEPOL", "Alternativa de comida rápida con afluencia moderada (observación preliminar)."],
+        ["Naturíssimo", "Alternativa disponible durante períodos amplios de la jornada (observación preliminar)."],
+        ["Sweet & Coffee", "Alternativa para consumir durante la jornada y evitar filas (observación preliminar)."],
+    ],
+    columns=["Establecimiento", "Contexto preliminar"],
+)
+
+
 def render(df):
     st.header("Resumen general")
     budget = get_budget_statistics(df)
@@ -28,3 +43,10 @@ def render(df):
         for col, (label, value, n) in zip(st.columns(4), row):
             col.metric(label, value)
             col.caption(f"n={n}")
+
+    with st.expander("Establecimientos de alimentación del campus"):
+        st.caption(
+            "Contexto inicial aportado por el equipo. Estas observaciones deben contrastarse "
+            "con los datos y no representan conteos de la encuesta."
+        )
+        st.dataframe(ESTABLISHMENTS_CONTEXT, hide_index=True, use_container_width=True)
