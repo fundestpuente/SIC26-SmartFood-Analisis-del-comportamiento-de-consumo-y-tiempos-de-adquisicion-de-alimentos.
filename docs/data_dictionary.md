@@ -1,6 +1,6 @@
 # Diccionario del CSV de prueba
 
-Fuente: archivo `smartfood_encuesta.csv` proporcionado por el equipo y confirmado por este como datos reales. Contiene 50 registros, 27 columnas, 50 identificadores distintos y ningún campo vacío en la versión inspeccionada. `origen_datos` indica «Real» en los 50 registros. El método exacto de recolección no está verificado; por el tamaño y la selección de la muestra no permite inferencias sobre toda ESPOL.
+Fuente: archivo `smartfood_encuesta.csv` proporcionado por el equipo y confirmado por este como datos reales. Contiene 62 registros, 27 columnas, 62 identificadores distintos y ningún campo vacío en la versión inspeccionada. `origen_datos` indica «Real» en los 62 registros. El método exacto de recolección no está verificado; por el tamaño y la selección de la muestra no permite inferencias sobre toda ESPOL.
 
 El archivo derivado `data/derived/smartfood_establecimientos_estimados.csv` agrega una distribución aproximada por facultad. Sus columnas `establecimiento_especifico_estimado` y `origen_asignacion` son inferidas para aprendizaje y no sustituyen las respuestas del CSV principal.
 

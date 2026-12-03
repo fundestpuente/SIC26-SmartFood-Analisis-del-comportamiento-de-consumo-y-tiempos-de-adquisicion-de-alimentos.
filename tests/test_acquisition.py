@@ -133,7 +133,7 @@ def test_default_survey_columns_produce_acquisition_results():
     analysis = run_acquisition_analysis(df)
     summary = analysis["resumen_variables"].set_index("variable")
 
-    assert summary.loc["total", "n"] == 50
-    assert summary.loc["espera_maxima_aceptable", "n"] == 50
-    assert analysis["comparacion_horario"]["n"].sum() == 50
-    assert analysis["comparacion_establecimiento"]["n"].sum() == 50
+    assert summary.loc["total", "n"] == 62
+    assert summary.loc["espera_maxima_aceptable", "n"] == 62
+    assert analysis["comparacion_horario"]["n"].sum() == 62
+    assert analysis["comparacion_establecimiento"]["n"].sum() == 62
