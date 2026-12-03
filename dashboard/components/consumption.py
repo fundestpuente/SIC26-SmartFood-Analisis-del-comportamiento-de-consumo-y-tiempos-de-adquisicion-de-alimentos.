@@ -31,13 +31,16 @@ def _render_category_chart(table: pd.DataFrame, column: str, title: str, axis_la
         st.info(f"No hay respuestas válidas para {title.lower()}.")
         return
     n = int(table["count"].sum())
+    max_pct = max(float(table["percent"].max()) * 1.18, 10.0)
     if horizontal:
         figure = px.bar(table.sort_values("percent"), x="percent", y=column, orientation="h", text="count", labels={"percent": "Porcentaje (%)", column: axis_label}, title=f"{title} (n={n})")
+        figure.update_xaxes(ticksuffix=" %", range=[0, max_pct])
+        figure.update_traces(marker_color=get_theme().accent, textposition="outside", hovertemplate="%{y}: %{x:.1f}% (n=%{text})<extra></extra>")
     else:
         figure = px.bar(table, x=column, y="percent", text="count", labels={"percent": "Porcentaje (%)", column: axis_label}, title=f"{title} (n={n})")
-    figure.update_xaxes(ticksuffix=" %")
-    figure.update_traces(marker_color=get_theme().accent, textposition="outside")
-    figure.update_layout(height=max(300, 45 * len(table)), margin=dict(l=10, r=20, t=55, b=30))
+        figure.update_yaxes(ticksuffix=" %", range=[0, max_pct])
+        figure.update_traces(marker_color=get_theme().accent, textposition="outside", hovertemplate="%{x}: %{y:.1f}% (n=%{text})<extra></extra>")
+    figure.update_layout(height=max(300, 45 * len(table)), margin=dict(l=10, r=25, t=55, b=35))
     render_plotly(figure)
 
 
@@ -64,10 +67,10 @@ def _render_budget(df: pd.DataFrame) -> None:
         st.info("No hay respuestas válidas de presupuesto para mostrar.")
         return
     render_kpi_row([
-        {"label": "Respuestas válidas", "value": stats["n"]},
-        {"label": "Media", "value": f"${stats['mean']:.2f}"},
-        {"label": "Mediana", "value": f"${stats['median']:.2f}"},
-        {"label": "Rango", "value": f"${stats['min']:.2f}–${stats['max']:.2f}"},
+        {"label": "Respuestas válidas", "value": stats["n"], "help": "Cantidad de registros con un presupuesto numérico válido."},
+        {"label": "Media", "value": f"${stats['mean']:.2f}", "help": "Promedio aritmético del presupuesto declarado por comida."},
+        {"label": "Mediana", "value": f"${stats['median']:.2f}", "help": "Valor central del presupuesto (50 % gasta igual o menos)."},
+        {"label": "Rango", "value": f"${stats['min']:.2f}–${stats['max']:.2f}", "help": "Mínimo y máximo observado dentro de los filtros activos."},
     ], columns=4)
     values = pd.to_numeric(df["presupuesto_usd"], errors="coerce").dropna()
     left, right = st.columns(2)
@@ -75,13 +78,13 @@ def _render_budget(df: pd.DataFrame) -> None:
         figure = px.histogram(values.to_frame("presupuesto_usd"), x="presupuesto_usd", nbins=min(10, max(4, values.nunique())), labels={"presupuesto_usd": "Presupuesto por comida (USD)", "count": "Respuestas"}, title="Distribución del presupuesto por comida")
         add_mean_median_lines(figure, values)
         figure.update_xaxes(tickprefix="$", ticksuffix=" USD")
-        figure.update_layout(height=360, margin=dict(l=10, r=20, t=55, b=30))
+        figure.update_layout(height=360, bargap=0.08, margin=dict(l=10, r=20, t=55, b=30))
         render_plotly(figure)
     with right:
         box = px.box(values.to_frame("presupuesto_usd"), x="presupuesto_usd", points="suspectedoutliers", labels={"presupuesto_usd": "Presupuesto por comida (USD)"}, title="Rango y valores atípicos")
         style_boxplot(box)
         box.update_xaxes(tickprefix="$", ticksuffix=" USD")
-        box.update_layout(height=360, margin=dict(l=10, r=20, t=55, b=30))
+        box.update_layout(height=360, margin=dict(l=10, r=20, t=55, b=55))
         render_plotly(box)
         st.caption("Caja: rango intercuartílico · línea: mediana · marcador: media · rojo: atípicos")
     render_interpretation(
@@ -101,10 +104,10 @@ def render_consumption_dashboard(df: pd.DataFrame) -> None:
     days = pd.to_numeric(df.get("dias_compra_alimentos", pd.Series(dtype=float)), errors="coerce").dropna()
     category_name = str(category.iloc[0]["establecimiento_frecuente"]) if not category.empty else "Sin datos"
     render_kpi_row([
-        {"label": "Compra semanal media", "value": f"{days.mean():.1f} días" if not days.empty else "Sin datos", "caption": f"n válido={len(days)}" if len(days) != len(df) else None},
-        {"label": "Presupuesto medio", "value": f"${budget['mean']:.2f}" if budget["n"] else "Sin datos"},
-        {"label": "Presupuesto mediano", "value": f"${budget['median']:.2f}" if budget["n"] else "Sin datos"},
-        {"label": "Categoría más frecuente", "value": category_name},
+        {"label": "Compra semanal media", "value": f"{days.mean():.1f} días" if not days.empty else "Sin datos", "caption": f"n válido={len(days)}" if len(days) != len(df) else None, "help": "Promedio de días por semana que los estudiantes compran alimentos en el campus."},
+        {"label": "Presupuesto medio", "value": f"${budget['mean']:.2f}" if budget["n"] else "Sin datos", "help": "Media del presupuesto diario declarado por almuerzo (USD)."},
+        {"label": "Presupuesto mediano", "value": f"${budget['median']:.2f}" if budget["n"] else "Sin datos", "help": "Mediana del presupuesto diario declarado, menos sensible a valores extremos."},
+        {"label": "Categoría más frecuente", "value": category_name, "help": "Tipo de establecimiento más elegido entre las respuestas válidas."},
     ], columns=4)
 
     with st.container(border=True):

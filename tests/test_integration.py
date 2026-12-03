@@ -68,3 +68,19 @@ def test_dashboard_navigation_and_reset():
     for page in ("Consumo", "Adquisición", "Impacto", "Tecnología"):
         app.sidebar.radio[0].set_value(page).run(timeout=30)
         assert not app.exception, page
+
+
+def test_dashboard_usability_sample_indicator_and_tooltips():
+    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard/app.py")).run(timeout=30)
+    assert not app.exception
+    assert all(metric.help for metric in app.metric)
+    assert any("n = 62" in caption.value for caption in app.caption)
+
+    app.sidebar.multiselect[0].set_value(["FIEC"]).run(timeout=30)
+    assert not app.exception
+    assert any("n = 6" in caption.value and "62" in caption.value for caption in app.caption)
+
+    app.sidebar.radio[0].set_value("Adquisición").run(timeout=30)
+    assert not app.exception
+    assert all(metric.help for metric in app.metric)
+    assert any(metric.label == "IPT medio" and "Índice de Presión de Tiempo" in metric.help for metric in app.metric)

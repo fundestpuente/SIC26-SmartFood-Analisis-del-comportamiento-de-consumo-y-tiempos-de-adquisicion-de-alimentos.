@@ -46,7 +46,7 @@ def _time_budget_figure(df: pd.DataFrame) -> tuple[go.Figure | None, dict[str, f
     for label, value, color in zip(labels, means, colors):
         figure.add_bar(y=["Promedio por estudiante"], x=[value], name=label, orientation="h", marker_color=color, hovertemplate=f"{label}: %{{x:.1f}} min<extra></extra>")
     figure.add_vline(x=mean_available, line_color=theme.text_primary, line_dash="dash", annotation_text=f"Disponible: {mean_available:.1f} min", annotation_position="top")
-    figure.update_layout(barmode="stack", height=260, margin=dict(l=20, r=20, t=60, b=30), title="El tiempo de adquirir alimentos consume parte del descanso académico", xaxis_title="Minutos por estudiante", yaxis_title="", legend_title="Componente")
+    figure.update_layout(barmode="stack", height=285, margin=dict(l=20, r=25, t=65, b=55), title="El tiempo de adquirir alimentos consume parte del descanso académico", xaxis_title="Minutos por estudiante", yaxis_title="", legend=dict(orientation="h", y=-0.30, x=0, title_text=""))
     return figure, {"n": float(len(values)), "mean_available": mean_available, "mean_total": mean_total, "mean_deficit": mean_deficit, "over_available_pct": float((remaining < 0).mean() * 100)}
 
 
@@ -62,14 +62,14 @@ def render(df: pd.DataFrame) -> None:
     wait = pd.to_numeric(df.get("tiempo_fila_min", pd.Series(dtype=float)), errors="coerce").dropna()
     satisfaction = pd.to_numeric(df.get("satisfaccion_actual", pd.Series(dtype=float)), errors="coerce").dropna()
     render_kpi_row([
-        {"label": "Estudiantes analizados", "value": len(df)},
-        {"label": "Facultades representadas", "value": int(df["facultad"].nunique())},
-        {"label": "Presupuesto promedio", "value": f"${budget['mean']:.2f}" if budget["n"] else "Sin datos", "caption": f"n válido={budget['n']}" if budget["n"] != len(df) else None},
-        {"label": "Espera promedio", "value": f"{wait.mean():.1f} min" if not wait.empty else "Sin datos", "caption": f"n válido={len(wait)}" if len(wait) != len(df) else None},
-        {"label": "Adquisición promedio", "value": f"{total.mean():.1f} min" if total.count() else "Sin datos", "caption": f"n válido={total.count()}" if total.count() != len(df) else None},
-        {"label": "Satisfacción promedio", "value": f"{satisfaction.mean():.1f}/5" if not satisfaction.empty else "Sin datos", "caption": f"n válido={len(satisfaction)}" if len(satisfaction) != len(df) else None},
-        {"label": "Afectación académica", "value": f"{academic['percent']:.1f}%" if academic["n"] else "Sin datos", "caption": f"n válido={academic['n']}" if academic["n"] != len(df) else None},
-        {"label": "Pedido anticipado favorable", "value": f"{order['percent']:.1f}%" if order["n"] else "Sin datos", "caption": f"n válido={order['n']}" if order["n"] != len(df) else None},
+        {"label": "Estudiantes analizados", "value": len(df), "help": "Cantidad total de registros incluidos tras aplicar los filtros actuales."},
+        {"label": "Facultades representadas", "value": int(df["facultad"].nunique()), "help": "Número de facultades distintas de ESPOL presentes en la selección."},
+        {"label": "Presupuesto promedio", "value": f"${budget['mean']:.2f}" if budget["n"] else "Sin datos", "caption": f"n válido={budget['n']}" if budget["n"] != len(df) else None, "help": "Media del presupuesto diario declarado por comida (USD)."},
+        {"label": "Espera promedio", "value": f"{wait.mean():.1f} min" if not wait.empty else "Sin datos", "caption": f"n válido={len(wait)}" if len(wait) != len(df) else None, "help": "Promedio de minutos en fila reportados para adquirir alimentos."},
+        {"label": "Adquisición promedio", "value": f"{total.mean():.1f} min" if total.count() else "Sin datos", "caption": f"n válido={total.count()}" if total.count() != len(df) else None, "help": "Suma media de desplazamiento, espera en fila y entrega del pedido."},
+        {"label": "Satisfacción promedio", "value": f"{satisfaction.mean():.1f}/5" if not satisfaction.empty else "Sin datos", "caption": f"n válido={len(satisfaction)}" if len(satisfaction) != len(df) else None, "help": "Calificación media de satisfacción actual en escala de 1 (muy baja) a 5 (muy alta)."},
+        {"label": "Afectación académica", "value": f"{academic['percent']:.1f}%" if academic["n"] else "Sin datos", "caption": f"n válido={academic['n']}" if academic["n"] != len(df) else None, "help": "Porcentaje que reporta retrasos, faltas a clase o ambos eventos por demoras."},
+        {"label": "Pedido anticipado favorable", "value": f"{order['percent']:.1f}%" if order["n"] else "Sin datos", "caption": f"n válido={order['n']}" if order["n"] != len(df) else None, "help": "Proporción que responde «Probablemente sí» o «Definitivamente sí» a pedir por adelantado."},
     ], columns=4)
 
     figure, stats = _time_budget_figure(df)
@@ -92,8 +92,10 @@ def render(df: pd.DataFrame) -> None:
             st.info("No hay respuestas válidas.")
         else:
             fig = px.bar(queue, x="percent", y="decision_ante_fila", orientation="h", text="count")
-            fig.update_layout(height=280, margin=dict(l=10, r=20, t=20, b=20), xaxis_title="Porcentaje", yaxis_title="")
-            fig.update_xaxes(ticksuffix=" %")
+            max_q = max(float(queue["percent"].max()) * 1.18, 10.0)
+            fig.update_traces(textposition="outside", hovertemplate="%{y}: %{x:.1f}% (n=%{text})<extra></extra>")
+            fig.update_layout(height=280, margin=dict(l=10, r=25, t=20, b=20), xaxis_title="Porcentaje", yaxis_title="")
+            fig.update_xaxes(ticksuffix=" %", range=[0, max_q])
             render_plotly(fig)
             top = queue.sort_values("count", ascending=False).iloc[0]
             render_interpretation(f"La reacción más frecuente ante una fila larga es «{top['decision_ante_fila']}», con {int(top['count'])} respuestas.", "La gráfica representa decisiones declaradas y no un registro observado.", "Mostrar alternativas de establecimientos y tiempos puede facilitar una decisión informada.")
@@ -104,8 +106,10 @@ def render(df: pd.DataFrame) -> None:
             st.info("No hay señales válidas.")
         else:
             fig = px.bar(signals, x="Porcentaje", y="Señal", orientation="h", text_auto=".1f")
-            fig.update_layout(height=280, margin=dict(l=10, r=20, t=20, b=20), xaxis_title="Porcentaje", yaxis_title="")
-            fig.update_xaxes(ticksuffix=" %")
+            max_s = max(float(signals["Porcentaje"].max()) * 1.18, 10.0)
+            fig.update_traces(textposition="outside", hovertemplate="%{y}: %{x:.1f}%<extra></extra>")
+            fig.update_layout(height=280, margin=dict(l=10, r=25, t=20, b=20), xaxis_title="Porcentaje", yaxis_title="")
+            fig.update_xaxes(ticksuffix=" %", range=[0, max_s])
             render_plotly(fig)
             top_signal = signals.sort_values("Porcentaje", ascending=False).iloc[0]
             render_interpretation(f"La señal porcentual más alta en el conjunto filtrado es «{top_signal['Señal']}» ({top_signal['Porcentaje']:.1f}%).", "Las señales contextualizan la problemática, sin interpretarlas como causas.", "SmartFood puede usarlas para priorizar hipótesis de diseño y posteriores mediciones.")

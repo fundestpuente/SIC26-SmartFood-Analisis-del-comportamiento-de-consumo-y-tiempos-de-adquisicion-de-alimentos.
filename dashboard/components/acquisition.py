@@ -29,16 +29,17 @@ def _boxplot(df: pd.DataFrame, x: str, y: str, title: str, x_label: str, color_c
     figure = px.box(df, x=x, y=y, color=color_column, color_discrete_map=color_map, points="suspectedoutliers", labels={x: x_label, y: "Minutos"}, title=title)
     style_boxplot(figure)
     figure.update_yaxes(title_text="Minutos (min)")
-    figure.update_layout(height=390, margin=dict(l=10, r=20, t=55, b=30))
+    figure.update_layout(height=405, margin=dict(l=10, r=20, t=55, b=55))
     return figure
 
 
 def _histogram(values: pd.Series, title: str, x_label: str) -> go.Figure:
     figure = px.histogram(values.to_frame("valor"), x="valor", nbins=10, labels={"valor": x_label, "count": "Respuestas"}, title=title)
+    figure.update_traces(hovertemplate="Rango: %{x}<br>Respuestas: %{y}<extra></extra>")
     add_mean_median_lines(figure, values)
     figure.update_xaxes(title_text=x_label, ticksuffix=" min")
     figure.update_yaxes(title_text="Respuestas")
-    figure.update_layout(height=340, margin=dict(l=10, r=20, t=55, b=30))
+    figure.update_layout(height=340, bargap=0.08, margin=dict(l=10, r=20, t=55, b=30))
     return figure
 
 
@@ -91,10 +92,10 @@ def render_acquisition_dashboard(df: pd.DataFrame, col_hora: str = "hora_almuerz
     remaining = calculate_remaining_time(working).dropna()
     summary = summarize_acquisition_variables(working).set_index("variable")
     render_kpi_row([
-        {"label": "Espera media", "value": f"{summary.loc['fila', 'media']:.1f} min" if summary.loc['fila', 'n'] else "Sin datos"},
-        {"label": "Tiempo total medio", "value": f"{summary.loc['total', 'media']:.1f} min" if summary.loc['total', 'n'] else "Sin datos"},
-        {"label": "Tiempo disponible medio", "value": f"{summary.loc['disponible', 'media']:.1f} min" if summary.loc['disponible', 'n'] else "Sin datos"},
-        {"label": "IPT medio", "value": f"{pressure.mean():.1f}%" if not pressure.empty else "Sin datos"},
+        {"label": "Espera media", "value": f"{summary.loc['fila', 'media']:.1f} min" if summary.loc['fila', 'n'] else "Sin datos", "help": "Tiempo medio de espera en fila antes de realizar o recibir el pedido."},
+        {"label": "Tiempo total medio", "value": f"{summary.loc['total', 'media']:.1f} min" if summary.loc['total', 'n'] else "Sin datos", "help": "Media de la suma desplazamiento + fila + entrega en respuestas completas."},
+        {"label": "Tiempo disponible medio", "value": f"{summary.loc['disponible', 'media']:.1f} min" if summary.loc['disponible', 'n'] else "Sin datos", "help": "Ventana media declarada entre una clase y la siguiente."},
+        {"label": "IPT medio", "value": f"{pressure.mean():.1f}%" if not pressure.empty else "Sin datos", "help": "Índice de Presión de Tiempo exploratorio: 100 × (desplazamiento + fila + entrega) / tiempo disponible. Valores > 100 % indican déficit frente al margen disponible."},
     ], columns=4)
     st.caption("En cajas: rango intercuartílico, mediana, media y valores atípicos se distinguen con el estilo común del dashboard.")
 
@@ -167,10 +168,12 @@ def render_acquisition_dashboard(df: pd.DataFrame, col_hora: str = "hora_almuerz
                 st.info("No hay pares válidos de tiempo total y tiempo disponible.")
             else:
                 figure = px.histogram(pressure.to_frame("ipt"), x="ipt", nbins=10, labels={"ipt": "Índice de presión de tiempo (%)", "count": "Respuestas"}, title="Índice de presión de tiempo")
+                figure.update_traces(hovertemplate="IPT: %{x}<br>Respuestas: %{y}<extra></extra>")
                 add_mean_median_lines(figure, pressure)
                 figure.add_vline(x=100, line_color=get_theme().danger, line_dash="dash", annotation_text="100% disponible", annotation_position="top left")
                 figure.update_xaxes(ticksuffix=" %")
-                figure.update_layout(height=360, margin=dict(l=10, r=20, t=55, b=30))
+                figure.update_yaxes(title_text="Respuestas")
+                figure.update_layout(height=360, bargap=0.08, margin=dict(l=10, r=20, t=55, b=30))
                 render_plotly(figure)
                 over = int((pressure > 100).sum())
                 render_interpretation(f"{over} de {len(pressure)} respuestas válidas superan el 100% del tiempo disponible ({over / len(pressure) * 100:.1f}%).", "Un índice superior a 100% indica que el tiempo calculado de adquisición excede el tiempo disponible declarado.", "SmartFood podría priorizar avisos de alternativas rápidas cuando el índice sugiera presión elevada.", "El índice depende de las columnas disponibles y de respuestas declaradas; no mide retrasos observados directamente.")
@@ -190,6 +193,10 @@ def render_acquisition_dashboard(df: pd.DataFrame, col_hora: str = "hora_almuerz
             else:
                 table = pair.median().rename_axis("Indicador").reset_index(name="Mediana")
                 figure = px.bar(table, x="Indicador", y="Mediana", text_auto=".1f", labels={"Mediana": "Minutos"}, title="Espera habitual frente al máximo aceptable")
+                max_med = max(float(table["Mediana"].max()) * 1.18, 10.0)
+                figure.update_traces(textposition="outside", hovertemplate="%{x}: %{y:.1f} min<extra></extra>")
+                figure.update_yaxes(ticksuffix=" min", range=[0, max_med])
+                figure.update_layout(height=360, margin=dict(l=10, r=20, t=55, b=30))
                 render_plotly(figure)
                 render_interpretation(f"La mediana de espera habitual es {pair['Habitual'].median():.1f} min frente a {pair['Máximo aceptable'].median():.1f} min como máximo aceptable ({len(pair)} pares).", "La brecha resume tolerancia declarada y experiencia reportada en las mismas respuestas válidas.", "La diferencia puede orientar umbrales de aviso, sin asumir que un umbral garantice satisfacción.")
         with tabs[8]:

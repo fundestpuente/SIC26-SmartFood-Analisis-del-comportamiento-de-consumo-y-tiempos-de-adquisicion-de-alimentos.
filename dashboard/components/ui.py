@@ -159,10 +159,12 @@ def add_mean_median_lines(
     mean = float(clean.mean())
     median = float(clean.median())
     active = get_theme()
-    for value, label, color, dash in [
-        (mean, f"Media {mean:.1f}", active.chart_mean, "dash"),
-        (median, f"Mediana {median:.1f}", active.chart_median, "solid"),
-    ]:
+    mean_first = mean <= median
+    guides = [
+        (mean, f"Media {mean:.1f}", active.chart_mean, "dash", "top left" if mean_first else "top right", -12 if mean_first else 12),
+        (median, f"Mediana {median:.1f}", active.chart_median, "solid", "top right" if mean_first else "top left", 12 if mean_first else -12),
+    ]
+    for value, label, color, dash, x_pos, y_shift in guides:
         if axis == "y":
             figure.add_hline(
                 y=value,
@@ -170,6 +172,7 @@ def add_mean_median_lines(
                 line_dash=dash,
                 annotation_text=label,
                 annotation_position="top left",
+                annotation_yshift=y_shift,
             )
         else:
             figure.add_vline(
@@ -177,7 +180,7 @@ def add_mean_median_lines(
                 line_color=color,
                 line_dash=dash,
                 annotation_text=label,
-                annotation_position="top right",
+                annotation_position=x_pos,
             )
     return figure
 
@@ -194,7 +197,7 @@ def style_boxplot(figure: go.Figure, theme: Theme | None = None) -> go.Figure:
     figure.add_trace(go.Scatter(x=[None], y=[None], mode="markers", marker=dict(symbol="diamond", color=active.chart_mean, size=9), name="Media"))
     figure.add_trace(go.Scatter(x=[None], y=[None], mode="lines", line=dict(color=active.chart_median, width=3), name="Mediana"))
     figure.add_trace(go.Scatter(x=[None], y=[None], mode="markers", marker=dict(symbol="circle", color=active.chart_outlier, size=6), name="Atípicos"))
-    figure.update_layout(showlegend=True, legend=dict(orientation="h", y=-0.2))
+    figure.update_layout(showlegend=True, legend=dict(orientation="h", y=-0.24), margin=dict(b=60))
     return figure
 
 
