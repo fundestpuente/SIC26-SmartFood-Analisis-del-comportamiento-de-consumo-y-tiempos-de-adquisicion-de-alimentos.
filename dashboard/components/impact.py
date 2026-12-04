@@ -28,8 +28,9 @@ def _single_rate_chart(title: str, result: dict, label: str) -> None:
         return
     table = pd.DataFrame({"Indicador": [label], "Porcentaje": [result["percent"]]})
     figure = px.bar(table, x="Porcentaje", y="Indicador", orientation="h", text_auto=".1f", title=title)
-    figure.update_xaxes(ticksuffix=" %")
-    figure.update_layout(height=260, margin=dict(l=10, r=20, t=55, b=30))
+    figure.update_traces(textposition="outside", hovertemplate="%{y}: %{x:.1f}%<extra></extra>")
+    figure.update_xaxes(ticksuffix=" %", range=[0, 108])
+    figure.update_layout(height=260, margin=dict(l=10, r=25, t=55, b=30))
     render_plotly(figure)
 
 
@@ -49,10 +50,10 @@ def render_food(df: pd.DataFrame) -> None:
     food = analyze_food_behavior(df)
     academic = analyze_academic_impact(df)
     render_kpi_row([
-        {"label": "Sustituyen por snacks", "value": _percent(food["snacks"]["percent"]), "caption": f"n={food['snacks']['n']}"},
-        {"label": "Omiten el almuerzo", "value": _percent(food["omission"]["percent"]), "caption": f"n={food['omission']['n']}"},
-        {"label": "Reportan retrasos", "value": _percent(academic["delay"]["percent"]), "caption": f"n={academic['delay']['n']}"},
-        {"label": "Alguna afectación académica", "value": _percent(academic["any"]["percent"]), "caption": f"n={academic['any']['n']}"},
+        {"label": "Sustituyen por snacks", "value": _percent(food["snacks"]["percent"]), "caption": f"n={food['snacks']['n']}", "help": "Porcentaje que reemplaza su almuerzo por snacks «A veces», «Frecuentemente» o «Siempre»."},
+        {"label": "Omiten el almuerzo", "value": _percent(food["omission"]["percent"]), "caption": f"n={food['omission']['n']}", "help": "Porcentaje que omite el almuerzo «A veces», «Frecuentemente» o «Siempre»."},
+        {"label": "Reportan retrasos", "value": _percent(academic["delay"]["percent"]), "caption": f"n={academic['delay']['n']}", "help": "Porcentaje que declara haber llegado tarde a clase por demoras al almorzar."},
+        {"label": "Alguna afectación académica", "value": _percent(academic["any"]["percent"]), "caption": f"n={academic['any']['n']}", "help": "Unión sin duplicados de estudiantes que reportaron retraso, falta a clases o ambos."},
     ], columns=4)
 
     with st.container(border=True):
@@ -77,8 +78,9 @@ def render_food(df: pd.DataFrame) -> None:
                 st.info("No hay respuestas académicas válidas.")
             else:
                 figure = px.bar(table, x="Porcentaje", y="Indicador", orientation="h", text_auto=".1f", title="Afectación académica reportada")
-                figure.update_xaxes(ticksuffix=" %")
-                figure.update_layout(height=320, margin=dict(l=10, r=20, t=55, b=30))
+                figure.update_traces(textposition="outside", hovertemplate="%{y}: %{x:.1f}%<extra></extra>")
+                figure.update_xaxes(ticksuffix=" %", range=[0, 108])
+                figure.update_layout(height=320, margin=dict(l=10, r=25, t=55, b=30))
                 render_plotly(figure)
                 render_interpretation(f"La afectación académica general es {_percent(academic['any']['percent'])} sobre {academic['any']['n']} pares de respuestas válidas.", "El indicador general cuenta una persona una sola vez cuando reporta retraso, inasistencia o ambos.", "Esta lectura puede orientar qué tan importante sería mostrar una estimación temporal antes de comprar.", "Los porcentajes tienen denominadores específicos; no deben sumarse entre sí.")
         with tabs[5]:
@@ -107,10 +109,10 @@ def render_technology(df: pd.DataFrame) -> None:
     _show_origin(df)
     result = analyze_technology_acceptance(df)
     render_kpi_row([
-        {"label": "Pedido anticipado favorable", "value": _percent(result["advance_order"]["percent"]), "caption": f"n={result['advance_order']['n']}"},
-        {"label": "Pago anticipado favorable", "value": _percent(result["advance_payment"]["percent"]), "caption": f"n={result['advance_payment']['n']}"},
-        {"label": "Conocen los menús", "value": _percent(result["menu_awareness"]["percent"]), "caption": f"n={result['menu_awareness']['n']}"},
-        {"label": "Consultan menús digitales", "value": _percent(result["menu_consultation"]["percent"]), "caption": f"n={result['menu_consultation']['n']}"},
+        {"label": "Pedido anticipado favorable", "value": _percent(result["advance_order"]["percent"]), "caption": f"n={result['advance_order']['n']}", "help": "Porcentaje que responde «Probablemente sí» o «Definitivamente sí» a pedir con anticipación."},
+        {"label": "Pago anticipado favorable", "value": _percent(result["advance_payment"]["percent"]), "caption": f"n={result['advance_payment']['n']}", "help": "Porcentaje que acepta explícitamente pagar por adelantado («Sí»)."},
+        {"label": "Conocen los menús", "value": _percent(result["menu_awareness"]["percent"]), "caption": f"n={result['menu_awareness']['n']}", "help": "Porcentaje que conoce la sección de menús en Mi ESPOL."},
+        {"label": "Consultan menús digitales", "value": _percent(result["menu_consultation"]["percent"]), "caption": f"n={result['menu_consultation']['n']}", "help": "Porcentaje que declara consultar menús digitales antes de decidir dónde almorzar."},
     ], columns=4)
 
     with st.container(border=True):

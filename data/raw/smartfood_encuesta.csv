@@ -49,3 +49,15 @@ EST047,FCNM,3,4,3,Comedor del campus,11:30,3.5,60,11,23,0,20,Esperar,A veces,Nun
 EST048,FIEC,6,5,2,Comedor del campus,13:00,2.5,60,6,8,8,30,Esperar,Rara vez,Nunca,No,No,No,No,Efectivo,Probablemente no,Tal vez,Indiferente,Estimación de espera; Retiro programado; Menús y precios,1,Real
 EST049,FCNM,1,3,1,Local de comida rápida,11:30,2,120,14,50,8,60,Comprar snacks,Frecuentemente,Nunca,Sí,No,Sí,Sí,Transferencia,Probablemente no,Tal vez,Indiferente,Pago digital; Pedidos anticipados,3,Real
 EST050,FCV,6,3,1,Comedor del campus,13:30,4,45,15,57,5,60,Omitir almuerzo,Nunca,Rara vez,Sí,Sí,No,No,Efectivo,Probablemente sí,Tal vez,Aplicación independiente,Pago digital,3,Real
+EST051,FIEC,5,5,4,Comedor del campus,12:00,3,60,11,34,6,20,Cambiar de local,A veces,Nunca,Sí,No,Sí,No,Transferencia,Probablemente sí,Sí,Mi ESPOL,Estimación de espera; Retiro programado,2,Real
+EST052,FIEC,3,4,3,Local de comida rápida,12:30,3.5,45,10,38,7,20,Comprar snacks,Frecuentemente,A veces,Sí,No,No,No,Tarjeta,Definitivamente sí,Tal vez,Mi ESPOL,Estimación de espera; Pedidos anticipados; Pago digital,2,Real
+EST053,FCSH,4,4,2,Cafetería,13:00,3,90,12,28,5,30,Esperar,Rara vez,Nunca,No,No,Sí,Sí,Tarjeta,No estoy seguro,Tal vez,Aplicación independiente,Menús y precios; Estimación de espera,3,Real
+EST054,FCSH,6,5,3,Bar o quiosco,12:00,2.5,45,8,33,6,20,Cambiar de local,A veces,Rara vez,No,No,Sí,No,Efectivo,Probablemente no,No,Indiferente,Retiro programado; Pago digital,3,Real
+EST055,FIMCM,7,4,2,Comedor del campus,13:30,4,90,12,42,8,30,Esperar,Nunca,Nunca,No,No,No,No,Transferencia,Probablemente sí,Sí,Mi ESPOL,Estimación de espera; Retiro programado; Pedidos anticipados,4,Real
+EST056,FIMCM,2,5,4,Local de comida rápida,11:00,2.5,90,7,12,4,15,Esperar,Nunca,Nunca,No,No,Sí,Sí,Efectivo,Probablemente no,No,Aplicación independiente,Menús y precios,4,Real
+EST057,FICT,5,4,3,Comedor del campus,12:30,3.5,60,14,47,9,20,Omitir almuerzo,Frecuentemente,A veces,Sí,Sí,No,No,Tarjeta,Definitivamente sí,Sí,Mi ESPOL,Estimación de espera; Retiro programado; Pago digital,1,Real
+EST058,FICT,8,3,2,Local de comida rápida,14:00,3,90,11,24,6,30,Cambiar de local,Rara vez,Nunca,No,No,Sí,No,Transferencia,Probablemente no,Tal vez,Indiferente,Pedidos anticipados; Retiro programado,3,Real
+EST059,FCNM,4,5,3,Bar o quiosco,11:30,2,60,13,19,3,20,Comprar snacks,A veces,Rara vez,No,No,No,No,Efectivo,No estoy seguro,No,Aplicación independiente,Estimación de espera; Pago digital,3,Real
+EST060,FIMCP,6,4,3,Comedor del campus,12:00,4,60,14,52,10,15,Omitir almuerzo,Frecuentemente,A veces,No,No,Sí,Sí,Tarjeta,Definitivamente no,No,Mi ESPOL,Retiro programado; Menús y precios,2,Real
+EST061,FADCOM,3,4,3,Cafetería,13:00,4.5,90,5,32,7,45,Cambiar de local,Nunca,Nunca,No,No,No,No,Tarjeta,Probablemente no,Tal vez,Aplicación independiente,Pedidos anticipados,4,Real
+EST062,FCV,5,5,2,Local de comida rápida,14:30,2.5,120,15,16,2,45,Esperar,Rara vez,Nunca,No,No,No,No,Transferencia,Definitivamente no,Tal vez,Indiferente,Menús y precios,5,Real

@@ -158,7 +158,24 @@ def main():
         specific if use_estimated else (),
     )
     filtered.attrs["establishment_mode"] = "estimated" if use_estimated else "category"
-    st.caption(f"Registros tras filtros: {len(filtered)}")
+    status_col, export_col = st.columns([3, 1])
+    with status_col:
+        total_rows = len(df)
+        shown_rows = len(filtered)
+        pct_shown = (shown_rows / total_rows * 100) if total_rows else 0.0
+        if shown_rows == total_rows:
+            st.caption(f"Muestra activa: **n = {shown_rows}** de {total_rows} registros (sin filtros aplicados)")
+        else:
+            st.caption(f"Muestra filtrada: **n = {shown_rows}** de {total_rows} registros ({pct_shown:.1f} %)")
+    if not filtered.empty:
+        with export_col:
+            st.download_button(
+                "Descargar CSV filtrado",
+                data=filtered.to_csv(index=False).encode("utf-8-sig"),
+                file_name="smartfood_datos_filtrados.csv",
+                mime="text/csv",
+                help="Exporta en CSV (UTF-8) exactamente los registros visibles tras los filtros actuales.",
+            )
     if filtered.empty:
         st.info("No hay registros con estos filtros. Restablece o amplía la selección.")
         return
